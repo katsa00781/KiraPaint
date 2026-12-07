@@ -12,6 +12,8 @@ enum ToolKind: Equatable, Sendable {
     case fill
     case colorPicker
     case shape(ShapeKind)
+    /// Paint's curve; in the Shapes group, but drawn in three strokes.
+    case curve
 }
 
 /// Whether the 2D canvas or the 3D scene is shown. Switching never discards

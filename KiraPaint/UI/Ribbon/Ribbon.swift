@@ -56,6 +56,13 @@ struct Ribbon: View {
                 HStack(spacing: 8) {
                     HStack(spacing: 4) {
                         shapeButton(.line, title: "Line", systemImage: "line.diagonal")
+                        ToolButton(
+                            title: "Curve",
+                            systemImage: "point.topleft.down.curvedto.point.bottomright.up",
+                            isSelected: document.tool == .curve
+                        ) {
+                            document.tool = .curve
+                        }
                         shapeButton(.rectangle, title: "Rectangle", systemImage: "rectangle")
                         shapeButton(.ellipse, title: "Oval", systemImage: "oval")
                         shapeButton(.triangle, title: "Triangle", systemImage: "triangle")

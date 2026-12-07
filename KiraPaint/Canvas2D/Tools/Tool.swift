@@ -39,9 +39,17 @@ protocol Tool {
     /// Draws the preview of the stroke so far onto `overlay`, a transparent
     /// bitmap of the canvas size shown above the picture.
     func drawPreview(on overlay: Bitmap, context: ToolContext)
+
+    /// `false` after a mouse up when the tool needs more strokes (the curve);
+    /// the canvas then keeps the tool and its preview for the next press.
+    var isComplete: Bool { get }
+    /// Draws an unfinished multi-stroke shape into the picture as it is now.
+    mutating func finish(context: ToolContext)
 }
 
 extension Tool {
     var usesPreview: Bool { false }
     func drawPreview(on overlay: Bitmap, context: ToolContext) {}
+    var isComplete: Bool { true }
+    mutating func finish(context: ToolContext) {}
 }

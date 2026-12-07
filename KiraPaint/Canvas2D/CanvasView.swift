@@ -16,6 +16,14 @@ final class CanvasView: NSView {
     /// The tool of the stroke in progress; `nil` between strokes.
     private var activeTool: (any Tool)?
     private var activeUsesColor2 = false
+    /// An unfinished multi-stroke tool (the curve) waiting for its next
+    /// press, and the tool kind it was made for; `nil` otherwise.
+    private var pendingTool: (any Tool)?
+    private var pendingKind: ToolKind?
+
+    /// The tool whose preview is shown: the stroke in progress, or else the
+    /// unfinished multi-stroke tool.
+    private var previewTool: (any Tool)? { activeTool ?? pendingTool }
 
     /// Transparent layer for tool previews (architecture invariant 4); it is
     /// shown above the picture only while a preview stroke is in progress.
@@ -60,9 +68,9 @@ final class CanvasView: NSView {
         context.restoreGState()
     }
 
-    /// Redraws the preview of the active tool on the overlay.
+    /// Redraws the preview of the active (or pending) tool on the overlay.
     private func updatePreview() {
-        guard let tool = activeTool, tool.usesPreview else { return }
+        guard let tool = previewTool, tool.usesPreview else { return }
         if overlay?.width != bitmap.width || overlay?.height != bitmap.height {
             overlay = Bitmap(width: bitmap.width, height: bitmap.height, fill: .transparent)
             previewRect = nil
@@ -103,9 +111,18 @@ final class CanvasView: NSView {
     private func beginStroke(with event: NSEvent, usesColor2: Bool) {
         guard activeTool == nil else { return }
         window?.makeFirstResponder(self)
-        activeUsesColor2 = usesColor2
+        toolSelectionChanged(to: document.tool)
 
-        var tool = makeTool(for: document.tool)
+        // An unfinished curve continues with its first button's color.
+        var tool: any Tool
+        if let pending = pendingTool {
+            tool = pending
+            pendingTool = nil
+        } else {
+            activeUsesColor2 = usesColor2
+            tool = makeTool(for: document.tool)
+            pendingKind = document.tool
+        }
         bitmap.beginChange()
         tool.mouseDown(at: pixelPoint(of: event), context: toolContext)
         activeTool = tool
@@ -122,7 +139,7 @@ final class CanvasView: NSView {
     /// Pressing or releasing Shift during a shape drag updates the preview.
     override func flagsChanged(with event: NSEvent) {
         super.flagsChanged(with: event)
-        guard activeTool?.usesPreview == true else { return }
+        guard previewTool?.usesPreview == true else { return }
         updatePreview()
         needsDisplay = true
     }
@@ -131,13 +148,63 @@ final class CanvasView: NSView {
         guard var tool = activeTool else { return }
         tool.mouseUp(at: pixelPoint(of: event), context: toolContext)
         activeTool = nil
-        clearPreview()
-        // One stroke is exactly one undo step (architecture invariant 2).
+        // One stroke is exactly one undo step (architecture invariant 2);
+        // the unfinished strokes of a curve draw nothing, so add no step.
+        commitChange()
+        if tool.isComplete {
+            pendingKind = nil
+            clearPreview()
+        } else {
+            pendingTool = tool
+            updatePreview()
+        }
+        needsDisplay = true
+    }
+
+    private func commitChange() {
         if let step = bitmap.endChange() {
             model.commit(step)
             document.isDirty = true
         }
+    }
+
+    // MARK: - Unfinished curve
+
+    /// Called when the selected tool may have changed: choosing another tool
+    /// draws an unfinished curve as it is.
+    func toolSelectionChanged(to kind: ToolKind) {
+        guard pendingTool != nil, kind != pendingKind else { return }
+        finishPendingTool()
+    }
+
+    /// Draws the unfinished curve as it is now, as one undo step.
+    private func finishPendingTool() {
+        guard var tool = pendingTool else { return }
+        pendingTool = nil
+        pendingKind = nil
+        bitmap.beginChange()
+        tool.finish(context: toolContext)
+        commitChange()
+        clearPreview()
         needsDisplay = true
+    }
+
+    /// Throws the unfinished curve away without touching the picture.
+    private func cancelPendingTool() {
+        pendingTool = nil
+        pendingKind = nil
+        clearPreview()
+        needsDisplay = true
+    }
+
+    /// Enter and Esc finish an unfinished curve.
+    override func keyDown(with event: NSEvent) {
+        let returnKey: UInt16 = 36, keypadEnter: UInt16 = 76, escape: UInt16 = 53
+        if pendingTool != nil, [returnKey, keypadEnter, escape].contains(event.keyCode) {
+            finishPendingTool()
+        } else {
+            super.keyDown(with: event)
+        }
     }
 
     private var toolContext: ToolContext {
@@ -167,6 +234,7 @@ final class CanvasView: NSView {
         case .fill: FillTool()
         case .colorPicker: ColorPickerTool()
         case .shape(let shape): ShapeTool(kind: shape, outline: document.shapeOutline, fill: document.shapeFill)
+        case .curve: CurveTool()
         }
     }
 
@@ -188,6 +256,10 @@ final class CanvasView: NSView {
         let hasShift = flags.contains(.shift)
 
         switch key {
+        case "z" where !hasShift && pendingTool != nil && activeTool == nil:
+            // Ctrl+Z throws an unfinished curve away and undoes nothing else.
+            cancelPendingTool()
+            return true
         case "z" where !hasShift: return applyHistory { model.undo() }
         case "y" where !hasShift: return applyHistory { model.redo() }
         case "s":
@@ -203,6 +275,7 @@ final class CanvasView: NSView {
     /// Save As) it asks for a name first.
     private func save(askingForName: Bool) {
         guard activeTool == nil else { return }
+        finishPendingTool()   // an unfinished curve is part of the saved picture
         if !askingForName, let url = document.fileURL {
             write(to: url)
             return
@@ -224,10 +297,11 @@ final class CanvasView: NSView {
         }
     }
 
-    /// Runs an undo/redo unless a stroke is in progress. The shortcut counts
-    /// as handled even when there is nothing to undo or redo.
+    /// Runs an undo/redo unless a stroke or an unfinished curve is in
+    /// progress. The shortcut counts as handled even when there is nothing
+    /// to undo or redo.
     private func applyHistory(_ action: () -> Bool) -> Bool {
-        guard activeTool == nil else { return true }
+        guard activeTool == nil, pendingTool == nil else { return true }
         if action() {
             document.isDirty = true
             needsDisplay = true
