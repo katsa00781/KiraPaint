@@ -14,11 +14,15 @@ struct ToolContext {
     /// `true` for right click and Ctrl+click (architecture invariant 5).
     let usesColor2: Bool
     let brushSize: Int
+    /// `true` while Shift is held: shapes keep their proportions.
+    var constrainsProportions = false
     /// Sets color 1 (left click) or color 2 (right click, Ctrl+click) of the
     /// document; used by the color picker. Does nothing by default.
     var setColor: (PixelColor) -> Void = { _ in }
 
     var color: PixelColor { usesColor2 ? colors.color2 : colors.color1 }
+    /// The color of the other button, e.g. the fill color of a shape.
+    var otherColor: PixelColor { usesColor2 ? colors.color1 : colors.color2 }
 }
 
 /// A tool receives the mouse events of one stroke. All pixel changes must go
@@ -28,4 +32,16 @@ protocol Tool {
     mutating func mouseDown(at point: PixelPoint, context: ToolContext)
     mutating func mouseDragged(to point: PixelPoint, context: ToolContext)
     mutating func mouseUp(at point: PixelPoint, context: ToolContext)
+
+    /// `true` for tools that show a preview while dragging and write to the
+    /// picture only on mouse up (architecture invariant 4).
+    var usesPreview: Bool { get }
+    /// Draws the preview of the stroke so far onto `overlay`, a transparent
+    /// bitmap of the canvas size shown above the picture.
+    func drawPreview(on overlay: Bitmap, context: ToolContext)
+}
+
+extension Tool {
+    var usesPreview: Bool { false }
+    func drawPreview(on overlay: Bitmap, context: ToolContext) {}
 }

@@ -23,6 +23,8 @@ nonisolated struct PixelColor: Equatable, Sendable {
 
     static let white = PixelColor(r: 255, g: 255, b: 255)
     static let black = PixelColor(r: 0, g: 0, b: 0)
+    /// Fully transparent; the background of the tool preview overlay.
+    static let transparent = PixelColor(r: 0, g: 0, b: 0, a: 0)
 }
 
 /// The footprint of a brush dab.

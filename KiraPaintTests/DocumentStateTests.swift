@@ -14,6 +14,8 @@ struct DocumentStateTests {
         #expect(state.colors.color1 == .black)
         #expect(state.colors.color2 == .white)
         #expect(state.brushSize == 1)
+        #expect(state.shapeOutline == .solid)
+        #expect(state.shapeFill == .none)
         #expect(state.mode == .twoD)
         #expect(!state.isDirty)
         #expect(state.fileURL == nil)

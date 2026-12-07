@@ -3,7 +3,7 @@
 //  KiraPaint
 //
 //  The ribbon with its groups in Windows Paint order. Groups for features
-//  that do not exist yet (Image, Brushes, Shapes) are added with those tools.
+//  that do not exist yet (Image, Brushes) are added with those tools.
 //
 
 import SwiftUI
@@ -52,6 +52,16 @@ struct Ribbon: View {
                     }
                 }
             }
+            RibbonGroup(label: "Shapes") {
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        shapeButton(.line, title: "Line", systemImage: "line.diagonal")
+                        shapeButton(.rectangle, title: "Rectangle", systemImage: "rectangle")
+                        shapeButton(.ellipse, title: "Oval", systemImage: "oval")
+                    }
+                    ShapeOptions()
+                }
+            }
             RibbonGroup(label: "Size") {
                 SizePicker()
             }
@@ -71,6 +81,12 @@ struct Ribbon: View {
             Rectangle()
                 .fill(Theme.border)
                 .frame(height: 1)
+        }
+    }
+
+    private func shapeButton(_ shape: ShapeKind, title: String, systemImage: String) -> some View {
+        ToolButton(title: title, systemImage: systemImage, isSelected: document.tool == .shape(shape)) {
+            document.tool = .shape(shape)
         }
     }
 }

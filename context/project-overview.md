@@ -60,6 +60,21 @@ needs no account, and is distributed only to the family's own Macs.
   progress-tracker open questions).
 - Shapes: line, curve, rectangle, ellipse, triangle, arrow, star; Shift
   constrains proportions; outline and fill options
+- Shape behaviour (owner decision 2026-12-07, simple version): dragging
+  shows only a preview; releasing the mouse draws the shape into the picture
+  as one undo step. A click without dragging draws nothing. The shape is
+  fitted into the box between the press and release points. Outline
+  thickness is the Size setting (1/3/5/8 px); a rectangle and an ellipse keep
+  their outline inside that box, a line has round ends. Colors as in Paint:
+  left drag outlines with color 1 and fills with color 2, right drag (and
+  Ctrl+drag) the other way round; a line uses the color of the button. The
+  ribbon has an Outline menu (No outline, Solid color) and a Fill menu (No
+  fill, Solid color); defaults: solid outline, no fill; with no outline and
+  no fill nothing is drawn. Holding Shift makes a square / circle (side =
+  the shorter side of the box, provisional) and snaps a line to
+  horizontal, vertical or 45°. Paint's "adjust the shape after drawing"
+  handles are left for the selection units (13–14). The curve (Paint's
+  drag-then-bend tool) is its own unit.
 - Text box with font and size on the ribbon
 - Rectangle and free-form selection, move, cut/copy/paste, delete, select all
 - Canvas size: a fixed default size (800 × 600 px) that does not follow the

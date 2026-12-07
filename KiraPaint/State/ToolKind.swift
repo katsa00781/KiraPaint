@@ -11,6 +11,7 @@ enum ToolKind: Equatable, Sendable {
     case eraser
     case fill
     case colorPicker
+    case shape(ShapeKind)
 }
 
 /// Whether the 2D canvas or the 3D scene is shown. Switching never discards

@@ -14,6 +14,10 @@ final class DocumentState {
     var colors: ColorPair = .standard
     /// Brush/pencil size in pixels.
     var brushSize: Int = 1
+    /// Outline and fill of the shape tools; Paint starts with a solid
+    /// outline and no fill.
+    var shapeOutline: ShapeOutline = .solid
+    var shapeFill: ShapeFill = .none
     var mode: EditorMode = .twoD
     /// `true` when the picture has changes that are not saved yet.
     var isDirty = false

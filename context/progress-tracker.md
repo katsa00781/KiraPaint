@@ -6,11 +6,11 @@ change.
 ## Current Phase
 
 - Phase 0 (prototype) — complete (2026-12-04)
-- Phase 1 (2D MVP) — in progress: units 5–10 done (ribbon, canvas resize, size picker, eraser, fill bucket, color picker, round brush); units 11–16 open
+- Phase 1 (2D MVP) — in progress: units 5–10 done and confirmed (ribbon, canvas resize, size picker, eraser, fill bucket, color picker, round brush); unit 11 (shapes) in progress; units 12–16 open
 
 ## Current Goal
 
-- Unit 11: shapes (line, curve, rectangle, ellipse, triangle, arrow, star; Shift constrains proportions; outline and fill options). First read the Paint behaviour, decide the ribbon layout (see the layout note under Next Up) and ask the owner about the open points before coding
+- Unit 11: shapes, split into 11a (engine: rectangle and ellipse rasterizing), 11b (line, rectangle, ellipse tools with overlay preview, Shift, Outline/Fill menus, Shapes ribbon group, minimum window ~1000 pt), 11c (triangle, arrow, star), 11d (curve). Behaviour written into `project-overview.md` (2026-12-07)
 - Phase 0 result (for reference): white canvas, pencil, color 1/2 (left/right click, Ctrl+click), undo/redo, save as PNG — all confirmed working by the owner
 
 ## Completed
@@ -47,21 +47,26 @@ change.
 - Phase 1, unit 10a (engine): `BrushShape` (`.square`, `.round`; `rows(size:)` gives the pixel runs of a dab — size 1 = 1 pixel, size 3 = plus sign, 5 and 8 rounded) and `Bitmap.drawLine(..., shape:)`; the pencil and eraser keep the square default. `BrushShapeTests` (8, dabs checked as text pictures).
 - Phase 1, unit 10b (brush): `Canvas2D/Tools/BrushTool` (round stroke of the Size diameter, left = color 1, right/Ctrl+click = color 2, one stroke = one undo step), `ToolKind.brush`, brush button (`paintbrush.fill`) next to the pencil. Only the plain Brush for now (owner choice 2026-12-04); behaviour written into `project-overview.md` first. `BrushToolTests` (4). Build without warnings, 83/83 tests pass. Not yet tried by hand in the running app.
 
+- 2026-12-07: unit 10 (brush) and the eraser's right-button color eraser with undo (unit 7) confirmed working by the owner. GitHub remote `origin` = https://github.com/katsa00781/KiraPaint.git (public repo); `.gitignore` added (xcuserdata, DerivedData, build, .DS_Store), first push of Phase 0 + units 5–10.
+
+- Phase 1, unit 11a (engine): `Canvas2D/Engine/Bitmap+Shapes.swift` — `drawRectangle(in:outline:fill:thickness:)` and `drawEllipse(in:outline:fill:thickness:)` (outline inside the box, fill inside the outline, `nil` = left out; a 1 px ellipse outline is closed for the 4-connected fill bucket), `ellipseRuns(in:)`, `PixelRect.inset(by:)`. `ShapeDrawingTests` (15, shapes checked as text pictures). 98/98 tests pass.
+- Phase 1, unit 11b (shape tools): `State/ShapeStyle.swift` (`ShapeKind` line/rectangle/ellipse, `ShapeOutline`, `ShapeFill`), `ToolKind.shape(ShapeKind)`, `DocumentState.shapeOutline` (default solid) / `shapeFill` (default none); `Tool` protocol got `usesPreview` + `drawPreview(on:context:)` (default: none); `ToolContext.constrainsProportions` (Shift) and `otherColor`; `Canvas2D/Tools/ShapeTool` (drag = preview only, mouse up draws, click without drag draws nothing, Shift = square/circle/45° line, left drag outline color 1 + fill color 2, right drag swapped, line in the button color with round ends); `CanvasView` keeps a transparent overlay bitmap for the preview and updates it on drag and on Shift press/release (`flagsChanged`); `UI/Ribbon/ShapeOptions` (Outline and Fill menus) and the Shapes group (Line, Rectangle, Oval) between Tools and Size; minimum window width 1000 pt. `ShapeToolTests` (9). App code builds without warnings, 107/107 tests pass, ribbon checked in the preview. Not yet tried by hand in the running app.
+
 ## In Progress
 
-- Nothing half-finished. Unit 10 (round brush) is complete in code (83/83 tests pass, build without warnings) but not yet tried by hand by the owner; the right-button color eraser (unit 7) and its undo were also not reported back.
+- Unit 11 (shapes): 11a and 11b done and confirmed by the owner (2026-12-07); 11c (triangle, arrow, star) in progress, 11d (curve) open.
 
 ## Next Up
 
 - Phase 1 units, in this order (agreed 2026-12-04; one unit at a time, Paint behaviour written into the context files before each):
   - 5: ribbon shell — done and confirmed by the owner
   - 6: canvas resize by mouse — done and confirmed by the owner
-  - 7: eraser — done; owner tried it, left button painting color 2 is intended (see Architecture Decisions); right-button color eraser and undo not yet reported back
+  - 7: eraser — done and confirmed by the owner (left button painting color 2 is intended, see Architecture Decisions)
   - 8: fill bucket — done and confirmed by the owner
   - 9: color picker — done and confirmed by the owner
-  - 10: brush — plain round Brush done, awaiting the owner's manual check; further brush types (calligraphy, airbrush, crayon) optional, one unit each, only if the owner asks
+  - 10: brush — plain round Brush done and confirmed by the owner; further brush types (calligraphy, airbrush, crayon) optional, one unit each, only if the owner asks
   - 11–12: shapes, text box
-  - Layout note: the ribbon is now ~690 pt wide in a 720 pt minimum window; the Shapes group will not fit — decide then between a wider minimum window, a second ribbon row, or a horizontally scrolling ribbon
+  - Layout: decided 2026-12-07 — wider minimum window (~1000 pt), one ribbon row as in Paint
   - 13–14: selection (rectangle, free-form, move, cut/copy/paste/delete, select all), then resize/skew dialog, rotate, flip, crop
   - 15: zoom (Ctrl+scroll), rulers, gridlines, status bar
   - 16: File/Edit/View menus, New, Open, JPEG/BMP save
@@ -79,6 +84,8 @@ change.
 - After picking a color with the color picker, does Paint switch back to the previous tool? Provisionally the picker stays selected; check on the school PC (a child may expect to continue drawing right away)
 - Tool icons: SF Symbols has no paint-bucket (checked on this system), so the fill tool uses `drop.fill` for now. Paint's tools have their own look — draw own vector icons for the tools (needs permission to add to `Assets.xcassets`, which is protected) or as SwiftUI shapes
 - The palette colors (`ui-context.md`, classic Paint default) and the four sizes 1/3/5/8 px are provisional — compare with the school PC's Paint
+- Shapes (provisional, check on the school PC): with Shift, is the square/circle side the shorter or the longer side of the dragged box (now the shorter)? Does Paint draw a thick outline inside the box or centered on its edge (now inside)?
+- The test target has one old warning (`BitmapResizeTests.swift:62`, unused result of `resize`); fix it with `_ =` when that file is next touched, or now if the owner wants
 - Doc says `Tests/` folder; the Xcode test target folder is `KiraPaintTests/` — tests live there.
 
 ## Architecture Decisions
@@ -88,6 +95,7 @@ change.
 - Docs follow the project settings (decided 2026-12-04): Swift 5 language mode with approachable concurrency, default actor isolation `MainActor`, deployment target macOS 27, Xcode 27. Context files keep their on-disk names `code-standards_1.md` and `ai-workflow-rules_1.md`; `Claude.md` references them by those names.
 - `CanvasModel` (`Canvas2D/CanvasModel.swift`, @Observable) owns the `Bitmap` and the `UndoStack`; `ContentView` holds it in `@State` and passes it to `CanvasArea`/`CanvasView`. Its observable `width`/`height` drive the SwiftUI layout, also after undo/redo of a resize. Tools never touch undo: the canvas wraps each stroke in `beginChange()`/`endChange()` and calls `model.commit`.
 - `Bitmap` is resizable in place (`resize` records a `ResizeStep`; `setSize` is the raw operation used by undo/redo). A shrink saves only the cut-off right and bottom strips. `UndoStack` holds `UndoEntry` = `.pixels(UndoStep)` or `.resize(ResizeStep)`; both are one step each in the 50-step limit.
+- Tool previews (invariant 4) use a second, transparent `Bitmap` of the canvas size owned by `CanvasView`, drawn with the same engine routines, so the preview is pixel-exact with the result. Only the area of the last preview is cleared before the next one (measured with `beginChange`/`endChange` on the overlay). The overlay image is drawn over the picture only while a preview stroke runs (2026-12-07).
 - The canvas redraws the whole view on every change (`needsDisplay = true`); fine at 800×600, revisit with dirty rects if drawing lags on large canvases.
 - Engine types (`Bitmap`, `UndoStack`, `UndoStep`, `PixelColor`, `PixelRect`) are marked `nonisolated` so they work despite the MainActor default isolation and can later be used from background tasks.
 - Undo recording is lazy: `Bitmap.beginChange()` / `endChange()` save "before" pixels only for the touched rectangle, growing it as drawing spreads, so a stroke needs no whole-canvas copy.
@@ -106,4 +114,5 @@ change.
 - 2026-12-04 (later still): Unit 3 done in two steps (3a engine line drawing, 3b canvas + pencil). The owner first reported seeing only a white canvas; with temporary console logging the events and drawing were traced, a re-run then showed the black stroke, and the logging was removed (the first report was not reproduced, cause unknown). Not yet verified by hand: Ctrl+Z/Y reaching the canvas. Resume with that check, then unit 4 (`IO/ImageFile` PNG export + Save panel, Ctrl+S).
 - 2026-12-04 (end): Unit 4 done in two steps (4a PNG writing, 4b save panel + Ctrl+S/Ctrl+Shift+S). Nothing half-finished. The owner then confirmed Ctrl+Z/Y and the save flow work in the running app, so Phase 0 is closed. Resume by planning Phase 1 (ribbon and tools, one feature unit at a time); first decide the default canvas size question.
 - 2026-12-04 (session end): Phase 1 units 5–10 done in one session: ribbon shell with palette (5), canvas resize by mouse with undo (6), line-sample size picker (5b), eraser (7), fill bucket (8), color picker (9), plain round brush (10). Each engine change was done and tested before its tool. State at the end: build without warnings, 83/83 tests pass. Owner confirmed units 5, 5b, 6, 8, 9 by hand; the eraser's left button painting color 2 is intended (owner decision). Not yet confirmed by hand: unit 10 (brush) and the eraser's right-button color eraser. Nothing half-finished. Resume with: the owner's feedback on the brush, then unit 11 (shapes) — first the layout decision for the full ribbon (wider minimum window, second ribbon row, or scrolling ribbon), then the Paint behaviour of shapes written into `project-overview.md`, then code.
+- 2026-12-07: Read all context files and summarized the state. GitHub remote set up and first push done (Phase 0 + units 5–10, `.gitignore`). Owner answers: units 7 and 10 confirmed, wider minimum window for the ribbon, simple shapes (commit on mouse up, adjusting later with selection). Shape behaviour written into `project-overview.md`; units 11a (engine) and 11b (line, rectangle, ellipse tools, preview overlay, Shapes ribbon group) done, 107/107 tests pass. Unit 11 work not yet committed. Half-finished: nothing inside 11a/11b. Resume with: the owner's manual check of the shape tools (drag preview, Shift, Outline/Fill menus, right drag, Ctrl+Z), then 11c (triangle, arrow, star: needs a polygon outline + polygon fill in the engine first).
 - Estimated effort: Phase 0 ~1 weekend, Phase 1 2–3, Phase 2 2–3, Phase 3 1–2 weekends

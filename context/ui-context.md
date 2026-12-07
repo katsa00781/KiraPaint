@@ -57,6 +57,11 @@ not a number; the selected sample has the accent border and 25 % accent fill.
 The pixel value appears only in the tooltip and for VoiceOver. No slider
 (a slider is Paint 3D behaviour, not Paint's).
 
+Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
+`rectangle`, `oval` so far), then two small menus: Outline (No outline,
+Solid color) and Fill (No fill, Solid color). The minimum window width is
+1000 pt so the whole ribbon stays in one row.
+
 ## Border Radius
 
 | Context           | Class                       |

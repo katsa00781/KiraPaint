@@ -17,6 +17,12 @@ final class CanvasView: NSView {
     private var activeTool: (any Tool)?
     private var activeUsesColor2 = false
 
+    /// Transparent layer for tool previews (architecture invariant 4); it is
+    /// shown above the picture only while a preview stroke is in progress.
+    private var overlay: Bitmap?
+    /// The overlay area drawn by the last preview, cleared before the next one.
+    private var previewRect: PixelRect?
+
     init(document: DocumentState, model: CanvasModel) {
         self.document = document
         self.model = model
@@ -48,7 +54,34 @@ final class CanvasView: NSView {
         context.translateBy(x: 0, y: bounds.height)
         context.scaleBy(x: 1, y: -1)
         context.draw(image, in: bounds)
+        if previewRect != nil, let preview = overlay?.makeImage() {
+            context.draw(preview, in: bounds)
+        }
         context.restoreGState()
+    }
+
+    /// Redraws the preview of the active tool on the overlay.
+    private func updatePreview() {
+        guard let tool = activeTool, tool.usesPreview else { return }
+        if overlay?.width != bitmap.width || overlay?.height != bitmap.height {
+            overlay = Bitmap(width: bitmap.width, height: bitmap.height, fill: .transparent)
+            previewRect = nil
+        }
+        guard let overlay else { return }
+        if let previewRect {
+            overlay.fill(rect: previewRect, color: .transparent)
+        }
+        // Recording on the overlay only measures the area the preview touched.
+        overlay.beginChange()
+        tool.drawPreview(on: overlay, context: toolContext)
+        previewRect = overlay.endChange()?.rect
+    }
+
+    private func clearPreview() {
+        if let previewRect {
+            overlay?.fill(rect: previewRect, color: .transparent)
+        }
+        previewRect = nil
     }
 
     // MARK: - Mouse
@@ -76,11 +109,21 @@ final class CanvasView: NSView {
         bitmap.beginChange()
         tool.mouseDown(at: pixelPoint(of: event), context: toolContext)
         activeTool = tool
+        updatePreview()
         needsDisplay = true
     }
 
     private func continueStroke(with event: NSEvent) {
         activeTool?.mouseDragged(to: pixelPoint(of: event), context: toolContext)
+        updatePreview()
+        needsDisplay = true
+    }
+
+    /// Pressing or releasing Shift during a shape drag updates the preview.
+    override func flagsChanged(with event: NSEvent) {
+        super.flagsChanged(with: event)
+        guard activeTool?.usesPreview == true else { return }
+        updatePreview()
         needsDisplay = true
     }
 
@@ -88,6 +131,7 @@ final class CanvasView: NSView {
         guard var tool = activeTool else { return }
         tool.mouseUp(at: pixelPoint(of: event), context: toolContext)
         activeTool = nil
+        clearPreview()
         // One stroke is exactly one undo step (architecture invariant 2).
         if let step = bitmap.endChange() {
             model.commit(step)
@@ -104,6 +148,7 @@ final class CanvasView: NSView {
             colors: document.colors,
             usesColor2: usesColor2,
             brushSize: document.brushSize,
+            constrainsProportions: NSEvent.modifierFlags.contains(.shift),
             setColor: { color in
                 if usesColor2 {
                     document.colors.color2 = color
@@ -121,6 +166,7 @@ final class CanvasView: NSView {
         case .eraser: EraserTool()
         case .fill: FillTool()
         case .colorPicker: ColorPickerTool()
+        case .shape(let shape): ShapeTool(kind: shape, outline: document.shapeOutline, fill: document.shapeFill)
         }
     }
 
