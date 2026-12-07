@@ -99,6 +99,36 @@ struct ShapeToolTests {
         #expect(context.bitmap.pixel(x: 15, y: 17) == .white)
     }
 
+    @Test func triangleHasItsApexAtTheTopMiddle() throws {
+        let context = try makeContext()
+        var tool = ShapeTool(kind: .triangle, outline: .solid, fill: .solid)
+        drag(&tool, from: PixelPoint(x: 2, y: 2), to: PixelPoint(x: 22, y: 20), context: context)
+        #expect(context.bitmap.pixel(x: 12, y: 2) == red)       // apex
+        #expect(context.bitmap.pixel(x: 2, y: 20) == red)       // base corners
+        #expect(context.bitmap.pixel(x: 22, y: 20) == red)
+        #expect(context.bitmap.pixel(x: 12, y: 15) == blue)     // fill: color 2
+        #expect(context.bitmap.pixel(x: 3, y: 3) == .white)     // outside the triangle
+    }
+
+    @Test func rightDragArrowSwapsColors() throws {
+        let context = try makeContext(usesColor2: true)
+        var tool = ShapeTool(kind: .arrow, outline: .solid, fill: .solid)
+        drag(&tool, from: PixelPoint(x: 0, y: 0), to: PixelPoint(x: 28, y: 20), context: context)
+        #expect(context.bitmap.pixel(x: 28, y: 10) == blue)     // arrow tip: outline color 2
+        #expect(context.bitmap.pixel(x: 7, y: 10) == red)       // shaft: fill color 1
+        #expect(context.bitmap.pixel(x: 7, y: 2) == .white)     // above the shaft
+    }
+
+    @Test(arguments: [ShapeKind.triangle, .arrow, .star])
+    func thickPolygonOutlineStaysInsideTheBox(kind: ShapeKind) throws {
+        let context = try makeContext(size: 8)
+        var tool = ShapeTool(kind: kind, outline: .solid, fill: .none)
+        context.bitmap.beginChange()
+        drag(&tool, from: PixelPoint(x: 5, y: 5), to: PixelPoint(x: 24, y: 24), context: context)
+        let step = try #require(context.bitmap.endChange())
+        #expect(PixelRect(x: 5, y: 5, width: 20, height: 20).contains(step.rect))
+    }
+
     @Test func shapeIsOneUndoStep() throws {
         let context = try makeContext(size: 5)
         context.bitmap.beginChange()

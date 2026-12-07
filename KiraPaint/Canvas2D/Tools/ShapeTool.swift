@@ -2,7 +2,7 @@
 //  ShapeTool.swift
 //  KiraPaint
 //
-//  Paint's line, rectangle and ellipse. Dragging only shows a preview; the
+//  Paint's line, rectangle, ellipse, triangle, arrow and star. Dragging only shows a preview; the
 //  shape is drawn into the picture on mouse up. Left drag outlines with
 //  color 1 and fills with color 2, right drag the other way round.
 //
@@ -61,7 +61,29 @@ struct ShapeTool: Tool {
         case .ellipse:
             let box = Self.box(from: start, to: end, square: context.constrainsProportions)
             bitmap.drawEllipse(in: box, outline: outlineColor, fill: fillColor, thickness: context.brushSize)
+        case .triangle:
+            drawPolygon(.triangle, on: bitmap, outline: outlineColor, fill: fillColor, context: context)
+        case .arrow:
+            drawPolygon(.rightArrow, on: bitmap, outline: outlineColor, fill: fillColor, context: context)
+        case .star:
+            drawPolygon(.star, on: bitmap, outline: outlineColor, fill: fillColor, context: context)
         }
+    }
+
+    /// Polygon outlines are centered on the edges, so the vertices are moved
+    /// in by half the thickness to keep the outline inside the box.
+    private func drawPolygon(
+        _ shape: PolygonShape,
+        on bitmap: Bitmap,
+        outline: PixelColor?,
+        fill: PixelColor?,
+        context: ToolContext
+    ) {
+        guard let start, let end else { return }
+        let box = Self.box(from: start, to: end, square: context.constrainsProportions)
+        let inset = outline == nil ? box : box.inset(by: max(context.brushSize, 1) / 2)
+        let vertices = shape.vertices(in: inset.isEmpty ? box : inset)
+        bitmap.drawPolygon(vertices, outline: outline, fill: fill, thickness: context.brushSize)
     }
 
     /// The box between the two points, both included. With `square` its

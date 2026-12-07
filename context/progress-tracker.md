@@ -54,9 +54,11 @@ change.
 
 - Phase 1, unit 11c-1 (engine): `Canvas2D/Engine/Bitmap+Polygon.swift` — `drawPolygon(_:outline:fill:thickness:)` (even-odd scanline fill, round-ended edges of the Size thickness, fill-only also covers the edges, 1 px outline closed for the fill bucket) and `PolygonShape` (`.triangle`, `.rightArrow`, `.star`) with `vertices(in:)` touching all four box edges. Behaviour written into `project-overview.md` first. `PolygonDrawingTests` (10). Build without warnings in the app target.
 
+- Phase 1, unit 11c-2 (tools): `ShapeKind` `.triangle`, `.arrow`, `.star`; `ShapeTool` draws them with `PolygonShape` (vertices moved in by half the thickness so the outline stays inside the box; Shift = square box); Shapes group buttons Triangle (`triangle`), Right arrow (`arrowshape.right`), Five-point star (`star`). 3 new `ShapeToolTests` (+ 1 parameterized over the three shapes). App code builds without warnings, 122/122 tests pass. Ribbon is ~870 pt wide (fits the 1000 pt minimum window; the Xcode preview window is narrower and clips it). Not yet tried by hand in the running app.
+
 ## In Progress
 
-- Unit 11 (shapes): 11a and 11b done and confirmed by the owner (2026-12-07); 11c-1 (polygon engine) done; 11c-2 (triangle, arrow, star tools + ribbon buttons) in progress; 11d (curve) open.
+- Unit 11 (shapes): 11a, 11b done and confirmed by the owner (2026-12-07); 11c (triangle, arrow, star) done, awaiting the owner's manual check; 11d (curve) next.
 
 ## Next Up
 

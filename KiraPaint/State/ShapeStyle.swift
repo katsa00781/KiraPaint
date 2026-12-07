@@ -10,6 +10,9 @@ nonisolated enum ShapeKind: Equatable, Sendable {
     case line
     case rectangle
     case ellipse
+    case triangle
+    case arrow
+    case star
 }
 
 /// Paint's Outline menu. Only the plain options for now.
