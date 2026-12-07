@@ -1,0 +1,76 @@
+//
+//  Ribbon.swift
+//  KiraPaint
+//
+//  The ribbon with its groups in Windows Paint order. Groups for features
+//  that do not exist yet (Image, Brushes, Shapes) are added with those tools.
+//
+
+import SwiftUI
+
+struct Ribbon: View {
+    @Environment(DocumentState.self) private var document
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            RibbonGroup(label: "Tools") {
+                HStack(spacing: 4) {
+                    ToolButton(
+                        title: "Pencil",
+                        systemImage: "pencil",
+                        isSelected: document.tool == .pencil
+                    ) {
+                        document.tool = .pencil
+                    }
+                    ToolButton(
+                        title: "Brush",
+                        systemImage: "paintbrush.fill",
+                        isSelected: document.tool == .brush
+                    ) {
+                        document.tool = .brush
+                    }
+                    ToolButton(
+                        title: "Eraser",
+                        systemImage: "eraser",
+                        isSelected: document.tool == .eraser
+                    ) {
+                        document.tool = .eraser
+                    }
+                    ToolButton(
+                        title: "Fill with color",
+                        systemImage: "drop.fill",
+                        isSelected: document.tool == .fill
+                    ) {
+                        document.tool = .fill
+                    }
+                    ToolButton(
+                        title: "Color picker",
+                        systemImage: "eyedropper",
+                        isSelected: document.tool == .colorPicker
+                    ) {
+                        document.tool = .colorPicker
+                    }
+                }
+            }
+            RibbonGroup(label: "Size") {
+                SizePicker()
+            }
+            RibbonGroup(label: "Colors") {
+                HStack(spacing: 12) {
+                    ColorWell(title: "Color 1", color: document.colors.color1, isPrimary: true)
+                    ColorWell(title: "Color 2", color: document.colors.color2, isPrimary: false)
+                    PaletteView()
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(8)
+        .background(Theme.bgSurface)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Theme.border)
+                .frame(height: 1)
+        }
+    }
+}

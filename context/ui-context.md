@@ -1,0 +1,89 @@
+# UI Context
+
+## Theme
+
+Light only, modelled on the Windows 11 Paint layout: a neutral light-grey
+title/menu bar and ribbon, a grey workspace around a white canvas, and a blue
+accent marking the selected tool and color 1. Familiarity with the school's
+Windows Paint matters more than macOS conventions inside the ribbon and canvas;
+standard macOS window chrome stays. Own icons only — no Microsoft artwork.
+
+## Colors
+
+All views use these tokens from `UI/Theme.swift` (`Color` / `NSColor`
+extensions) — no hardcoded color literals in views. The palette swatches
+(the 20 drawing colors) are data, not theme tokens.
+
+| Role            | CSS Variable       | Value     |
+| --------------- | ------------------ | --------- |
+| Page background | `--bg-base`        | `#E9ECEF` (workspace around the canvas) |
+| Surface         | `--bg-surface`     | `#F7F7F7` (menu bar, ribbon, status bar) |
+| Primary text    | `--text-primary`   | `#1B1B1B` |
+| Muted text      | `--text-muted`     | `#5F5F5F` |
+| Primary accent  | `--accent-primary` | `#005FB8` |
+| Border          | `--border-default` | `#D1D1D1` |
+| Error           | `--state-error`    | `#C42B1C` |
+| Success         | `--state-success`  | `#0F7B0F` |
+
+Canvas default fill: `#FFFFFF`. In Swift the tokens are named
+`Theme.bgBase`, `Theme.bgSurface`, `Theme.textPrimary`, `Theme.textMuted`,
+`Theme.accent`, `Theme.border`, `Theme.error`, `Theme.success`.
+
+## Typography
+
+| Role      | Font                                  | Variable      |
+| --------- | ------------------------------------- | ------------- |
+| UI text   | SF Pro (system font, `.font(.system)`) | `--font-sans` |
+| Code/mono | SF Mono (status bar numbers only)      | `--font-mono` |
+
+The Text tool offers the fonts installed on the Mac via `NSFontManager`.
+
+## Palette (provisional)
+
+Twenty colors in two rows of ten, the classic Paint default palette. Left
+click on a swatch sets color 1, right click (or Ctrl+click) sets color 2.
+Values are provisional until compared with the school PC's Paint (open
+question in `progress-tracker.md`). Each swatch shows its name as a tooltip.
+
+| Row | Colors (hex) |
+| --- | --- |
+| 1 | Black `#000000`, Gray `#7F7F7F`, Dark red `#880015`, Red `#ED1C24`, Orange `#FF7F27`, Yellow `#FFF200`, Green `#22B14C`, Turquoise `#00A2E8`, Indigo `#3F48CC`, Purple `#A349A4` |
+| 2 | White `#FFFFFF`, Light gray `#C3C3C3`, Brown `#B97A57`, Rose `#FFAEC9`, Gold `#FFC90E`, Light yellow `#EFE4B0`, Lime `#B5E61D`, Light turquoise `#99D9EA`, Blue-gray `#7092BE`, Lavender `#C8BFE7` |
+
+Size picker (line thickness) works like Paint's Size button: the button shows
+a sample line of the current thickness, and clicking it opens a small menu of
+four sample lines of 1, 3, 5 and 8 px (provisional). The child sees the line,
+not a number; the selected sample has the accent border and 25 % accent fill.
+The pixel value appears only in the tooltip and for VoiceOver. No slider
+(a slider is Paint 3D behaviour, not Paint's).
+
+## Border Radius
+
+| Context           | Class                       |
+| ----------------- | --------------------------- |
+| Inline / small UI | `cornerRadius(4)` (tool and swatch buttons) |
+| Cards / panels    | `cornerRadius(8)` (ribbon groups, 3D properties panel) |
+| Modals / overlays | `cornerRadius(10)` (resize dialog, confirmations) |
+
+## Component Library
+
+No third-party component library. Plain SwiftUI controls plus small reusable
+views in `UI/Ribbon/` (`RibbonGroup`, `ToolButton`, `ColorWell`,
+`SizePicker`). Reuse these before adding new ribbon controls.
+
+## Layout Patterns
+
+- Main window: top menu bar row with File / Edit / View and a 2D/3D segmented switch on the right
+- Ribbon below it with groups in Windows order: Image, Tools, Brushes, Shapes, Size, Colors; each group has its label under the buttons
+- Center: scrollable/zoomable workspace (`--bg-base`) with the white canvas top-left and a resize handle at its bottom-right corner
+- Right side: Layers panel (later phase) in 2D, properties panel (color, material, size) in 3D
+- Bottom status bar: cursor position, selection size, canvas size, zoom slider
+- Dialogs (resize/skew, unsaved changes) are centered sheets
+
+## Icons
+
+SF Symbols where a clear match exists (e.g. `pencil`, `eraser`,
+`paintbrush`, `eyedropper`, `textformat`, `magnifyingglass`,
+`rectangle.dashed`), custom vector assets otherwise. Tool icons 20 pt in normal
+mode, 28 pt in kid-size mode; selected tool shows an accent border and a 25 %
+accent fill.

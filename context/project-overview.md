@@ -1,0 +1,118 @@
+# KiraPaint
+
+## Overview
+
+KiraPaint is a native macOS drawing app that reproduces the layout and
+interaction model of Windows 11 Paint (plus the core operations of Paint 3D),
+so that Kira, a 3rd-grade pupil, can practise at home on a Mac the same
+skills she is taught on the school's Windows PCs. It runs fully offline,
+needs no account, and is distributed only to the family's own Macs.
+
+## Goals
+
+1. Every Windows 11 Paint tool used in school (pencil, brushes, eraser, fill,
+   color picker, shapes, text, selection, resize/rotate, undo/redo, save) works
+   with the same layout and the same mouse/keyboard behaviour.
+2. Left click paints with color 1, right click (and Ctrl+click) with color 2;
+   Ctrl+Z/Y/C/V/X/A/S/N/O/W behave as on Windows.
+3. A 3D mode covers the Paint 3D basics: insert a primitive shape, move,
+   rotate, scale, color it, and place it in front of the 2D drawing.
+4. The app stays responsive on a MacBook Air M1 with 8 GB RAM.
+
+## Core User Flow
+
+1. Kira opens KiraPaint; a blank white canvas appears in 2D mode.
+2. She picks a tool and colors from the ribbon (left click = color 1,
+   right click = color 2).
+3. She draws, fills, adds shapes and text on the canvas; undoes mistakes
+   with Ctrl+Z.
+4. Optionally she switches to 3D mode, inserts shapes, moves/rotates/colors
+   them over her 2D drawing.
+5. She saves the picture with Ctrl+S (PNG/JPEG/BMP) or reopens an earlier one
+   with Ctrl+O.
+
+## Features
+
+### 2D Painting (MVP)
+
+- Pencil, brush (3–4 brush types), eraser, size picker on the ribbon
+- Brush behaviour: the first version has one brush type, the plain Brush
+  (owner decision 2026-12-04): a solid, round stroke whose diameter is the
+  Size setting (1/3/5/8 px), painted with color 1 (left) or color 2 (right
+  click, Ctrl+click). The pencil stays square-edged. Other brush types
+  (calligraphy, airbrush, crayon, ...) may follow later, one unit each.
+- Eraser behaviour (as in Paint): left button paints color 2 over everything
+  it touches; right button (and Ctrl+click) is the "color eraser" that
+  replaces only pixels of exactly color 1 with color 2 and leaves all other
+  pixels alone. The eraser is a square of the Size setting (1/3/5/8 px,
+  provisional — see progress-tracker open questions); one stroke is one undo
+  step.
+- Fill bucket (no tolerance, like Paint): one click fills the connected area
+  of exactly the clicked color. Connected means up, down, left and right —
+  not diagonally, so a one-pixel diagonal line closes an area. Left click
+  fills with color 1, right click and Ctrl+click with color 2. One click is
+  one undo step. Clicking an area that already has the fill color, or
+  outside the canvas, does nothing and adds no undo step.
+- Color picker (eyedropper): a left click sets color 1 to the color of the
+  clicked pixel, a right click (or Ctrl+click) sets color 2. It never changes
+  the picture: no undo step and the picture is not marked as unsaved. The
+  picker stays the selected tool afterwards (provisional, see
+  progress-tracker open questions).
+- Shapes: line, curve, rectangle, ellipse, triangle, arrow, star; Shift
+  constrains proportions; outline and fill options
+- Text box with font and size on the ribbon
+- Rectangle and free-form selection, move, cut/copy/paste, delete, select all
+- Canvas size: a fixed default size (800 × 600 px) that does not follow the
+  window. The user changes it with the mouse like in Paint: drag the handle at
+  the bottom-right corner (and the right and bottom edge handles); the size
+  stays within 1 × 1 to 4000 × 4000 px. While dragging, a dashed outline shows
+  the new size; the canvas changes when the mouse button is released.
+  Shrinking cuts off the drawing, enlarging adds a white area (provisional,
+  see progress-tracker open questions). Resizing is one undo step: undo
+  restores the old size and the cut-off pixels.
+- Resize/skew dialog (Ctrl+W), rotate, flip, crop to selection
+- Undo/redo, zoom (Ctrl+scroll), rulers, gridlines, status bar
+  (cursor position, selection size, canvas size, zoom)
+- New, Open, Save, Save As (PNG, JPEG, BMP)
+- Save (Ctrl+S) writes to the current file, or asks for a name the first
+  time; Save As (Ctrl+Shift+S) always asks. A failed save shows an alert and
+  leaves the picture marked as unsaved. (Phase 0 saves PNG only.)
+
+### 3D Mode
+
+- Insert 3D primitives: cube, sphere, cylinder, cone, pyramid
+- Move, rotate on 3 axes, scale the selected object
+- Color and material (matte, glossy, metal) in a right-side properties panel
+- The current 2D drawing is shown as the backdrop of the 3D scene
+
+### Later
+
+- Layers panel (Windows 11 Paint layers)
+- Kid-size icon toggle, autosave, practice tasks
+  (e.g. "Draw a red circle and fill it with blue")
+
+## Scope
+
+### In Scope
+
+- Native macOS app, single main window, offline, local files only
+- Windows 11 Paint layout and behaviour for the tools listed above
+- Basic Paint 3D operations in a 2D/3D mode switch
+
+### Out of Scope
+
+- Copying Microsoft icons, logos or branding
+- Windows 11 Paint AI features (Cocreator, background removal,
+  generative fill)
+- App Store distribution, accounts, cloud sync
+- iPad/iOS version
+- Dark theme
+
+## Success Criteria
+
+1. Kira can draw a picture with pencil, shapes, fill and text, undo a mistake
+   with Ctrl+Z, and save it as PNG without help.
+2. Right click (and Ctrl+click) paints with color 2 in every painting tool.
+3. In 3D mode a cube can be inserted, rotated, colored and placed over the
+   2D drawing.
+4. `xcodebuild test` passes (flood fill, undo stack, image export tests).

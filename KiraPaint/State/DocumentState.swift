@@ -1,0 +1,22 @@
+//
+//  DocumentState.swift
+//  KiraPaint
+//
+//  Single source of truth for tool, colors and mode (architecture invariant 3).
+//
+
+import Foundation
+import Observation
+
+@Observable
+final class DocumentState {
+    var tool: ToolKind = .pencil
+    var colors: ColorPair = .standard
+    /// Brush/pencil size in pixels.
+    var brushSize: Int = 1
+    var mode: EditorMode = .twoD
+    /// `true` when the picture has changes that are not saved yet.
+    var isDirty = false
+    /// The file the picture was last saved to; `nil` until the first save.
+    var fileURL: URL?
+}

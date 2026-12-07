@@ -1,0 +1,191 @@
+//
+//  CanvasView.swift
+//  KiraPaint
+//
+//  The AppKit canvas: separates left/right mouse buttons, handles the Ctrl
+//  shortcuts and draws the bitmap. It never writes pixels itself.
+//
+
+import AppKit
+
+final class CanvasView: NSView {
+    private let document: DocumentState
+    private let model: CanvasModel
+    private var bitmap: Bitmap { model.bitmap }
+
+    /// The tool of the stroke in progress; `nil` between strokes.
+    private var activeTool: (any Tool)?
+    private var activeUsesColor2 = false
+
+    init(document: DocumentState, model: CanvasModel) {
+        self.document = document
+        self.model = model
+        super.init(frame: NSRect(x: 0, y: 0, width: model.width, height: model.height))
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("CanvasView is created in code only")
+    }
+
+    // Top-left origin, so view coordinates match the bitmap rows.
+    override var isFlipped: Bool { true }
+    override var acceptsFirstResponder: Bool { true }
+    override var intrinsicContentSize: NSSize {
+        NSSize(width: model.width, height: model.height)
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    // MARK: - Drawing
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let context = NSGraphicsContext.current?.cgContext,
+              let image = bitmap.makeImage()
+        else { return }
+        context.saveGState()
+        context.interpolationQuality = .none
+        // The view is flipped, but CGContext.draw expects a bottom-left origin.
+        context.translateBy(x: 0, y: bounds.height)
+        context.scaleBy(x: 1, y: -1)
+        context.draw(image, in: bounds)
+        context.restoreGState()
+    }
+
+    // MARK: - Mouse
+    // Left click paints with color 1. Right click and Ctrl+click paint with
+    // color 2 (architecture invariant 5). Ctrl+click may arrive either as a
+    // left-button event with the Control flag or as a right-button event.
+
+    override func mouseDown(with event: NSEvent) {
+        beginStroke(with: event, usesColor2: event.modifierFlags.contains(.control))
+    }
+
+    override func mouseDragged(with event: NSEvent) { continueStroke(with: event) }
+    override func mouseUp(with event: NSEvent) { endStroke(with: event) }
+
+    override func rightMouseDown(with event: NSEvent) { beginStroke(with: event, usesColor2: true) }
+    override func rightMouseDragged(with event: NSEvent) { continueStroke(with: event) }
+    override func rightMouseUp(with event: NSEvent) { endStroke(with: event) }
+
+    private func beginStroke(with event: NSEvent, usesColor2: Bool) {
+        guard activeTool == nil else { return }
+        window?.makeFirstResponder(self)
+        activeUsesColor2 = usesColor2
+
+        var tool = makeTool(for: document.tool)
+        bitmap.beginChange()
+        tool.mouseDown(at: pixelPoint(of: event), context: toolContext)
+        activeTool = tool
+        needsDisplay = true
+    }
+
+    private func continueStroke(with event: NSEvent) {
+        activeTool?.mouseDragged(to: pixelPoint(of: event), context: toolContext)
+        needsDisplay = true
+    }
+
+    private func endStroke(with event: NSEvent) {
+        guard var tool = activeTool else { return }
+        tool.mouseUp(at: pixelPoint(of: event), context: toolContext)
+        activeTool = nil
+        // One stroke is exactly one undo step (architecture invariant 2).
+        if let step = bitmap.endChange() {
+            model.commit(step)
+            document.isDirty = true
+        }
+        needsDisplay = true
+    }
+
+    private var toolContext: ToolContext {
+        let document = document
+        let usesColor2 = activeUsesColor2
+        return ToolContext(
+            bitmap: bitmap,
+            colors: document.colors,
+            usesColor2: usesColor2,
+            brushSize: document.brushSize,
+            setColor: { color in
+                if usesColor2 {
+                    document.colors.color2 = color
+                } else {
+                    document.colors.color1 = color
+                }
+            }
+        )
+    }
+
+    private func makeTool(for kind: ToolKind) -> any Tool {
+        switch kind {
+        case .pencil: PencilTool()
+        case .brush: BrushTool()
+        case .eraser: EraserTool()
+        case .fill: FillTool()
+        case .colorPicker: ColorPickerTool()
+        }
+    }
+
+    private func pixelPoint(of event: NSEvent) -> PixelPoint {
+        let point = convert(event.locationInWindow, from: nil)
+        return PixelPoint(x: Int(point.x.rounded(.down)), y: Int(point.y.rounded(.down)))
+    }
+
+    // MARK: - Keyboard
+
+    /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save,
+    /// Ctrl+Shift+S save as.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        guard flags.contains(.control),
+              flags.isSubset(of: [.control, .shift]),
+              let key = event.charactersIgnoringModifiers?.lowercased()
+        else { return super.performKeyEquivalent(with: event) }
+        let hasShift = flags.contains(.shift)
+
+        switch key {
+        case "z" where !hasShift: return applyHistory { model.undo() }
+        case "y" where !hasShift: return applyHistory { model.redo() }
+        case "s":
+            save(askingForName: hasShift)
+            return true
+        default: return super.performKeyEquivalent(with: event)
+        }
+    }
+
+    // MARK: - Saving
+
+    /// Save writes to the current file when there is one, otherwise (and for
+    /// Save As) it asks for a name first.
+    private func save(askingForName: Bool) {
+        guard activeTool == nil else { return }
+        if !askingForName, let url = document.fileURL {
+            write(to: url)
+            return
+        }
+        let suggestedName = document.fileURL?.lastPathComponent ?? "Untitled.png"
+        SavePanel.askForPNGLocation(in: window, suggestedName: suggestedName) { [weak self] url in
+            self?.write(to: url)
+        }
+    }
+
+    /// On failure the alert is shown and the picture stays marked as unsaved.
+    private func write(to url: URL) {
+        do {
+            try ImageFile.writePNG(bitmap, to: url)
+            document.fileURL = url
+            document.isDirty = false
+        } catch {
+            SavePanel.show(error, in: window)
+        }
+    }
+
+    /// Runs an undo/redo unless a stroke is in progress. The shortcut counts
+    /// as handled even when there is nothing to undo or redo.
+    private func applyHistory(_ action: () -> Bool) -> Bool {
+        guard activeTool == nil else { return true }
+        if action() {
+            document.isDirty = true
+            needsDisplay = true
+        }
+        return true
+    }
+}

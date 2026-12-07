@@ -6,54 +6,33 @@
 //
 
 import SwiftUI
-import SwiftData
 
+/// Main window: a white canvas top-left on the grey workspace.
+/// The ribbon and status bar arrive in Phase 1.
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @State private var canvas = CanvasModel()
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        VStack(spacing: 0) {
+            Ribbon()
+            if let canvas {
+                ScrollView([.horizontal, .vertical]) {
+                    CanvasArea(model: canvas)
                 }
-                .onDelete(perform: deleteItems)
-            }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
-            .toolbar {
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+                .background(Theme.bgBase)
+            } else {
+                Text("The canvas could not be created.")
+                    .foregroundStyle(Theme.error)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .frame(minWidth: 720, minHeight: 300)
+        // The app is light only (ui-context.md), also when the Mac uses dark mode.
+        .preferredColorScheme(.light)
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .environment(DocumentState())
 }
