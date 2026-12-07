@@ -52,9 +52,11 @@ change.
 - Phase 1, unit 11a (engine): `Canvas2D/Engine/Bitmap+Shapes.swift` — `drawRectangle(in:outline:fill:thickness:)` and `drawEllipse(in:outline:fill:thickness:)` (outline inside the box, fill inside the outline, `nil` = left out; a 1 px ellipse outline is closed for the 4-connected fill bucket), `ellipseRuns(in:)`, `PixelRect.inset(by:)`. `ShapeDrawingTests` (15, shapes checked as text pictures). 98/98 tests pass.
 - Phase 1, unit 11b (shape tools): `State/ShapeStyle.swift` (`ShapeKind` line/rectangle/ellipse, `ShapeOutline`, `ShapeFill`), `ToolKind.shape(ShapeKind)`, `DocumentState.shapeOutline` (default solid) / `shapeFill` (default none); `Tool` protocol got `usesPreview` + `drawPreview(on:context:)` (default: none); `ToolContext.constrainsProportions` (Shift) and `otherColor`; `Canvas2D/Tools/ShapeTool` (drag = preview only, mouse up draws, click without drag draws nothing, Shift = square/circle/45° line, left drag outline color 1 + fill color 2, right drag swapped, line in the button color with round ends); `CanvasView` keeps a transparent overlay bitmap for the preview and updates it on drag and on Shift press/release (`flagsChanged`); `UI/Ribbon/ShapeOptions` (Outline and Fill menus) and the Shapes group (Line, Rectangle, Oval) between Tools and Size; minimum window width 1000 pt. `ShapeToolTests` (9). App code builds without warnings, 107/107 tests pass, ribbon checked in the preview. Not yet tried by hand in the running app.
 
+- Phase 1, unit 11c-1 (engine): `Canvas2D/Engine/Bitmap+Polygon.swift` — `drawPolygon(_:outline:fill:thickness:)` (even-odd scanline fill, round-ended edges of the Size thickness, fill-only also covers the edges, 1 px outline closed for the fill bucket) and `PolygonShape` (`.triangle`, `.rightArrow`, `.star`) with `vertices(in:)` touching all four box edges. Behaviour written into `project-overview.md` first. `PolygonDrawingTests` (10). Build without warnings in the app target.
+
 ## In Progress
 
-- Unit 11 (shapes): 11a and 11b done and confirmed by the owner (2026-12-07); 11c (triangle, arrow, star) in progress, 11d (curve) open.
+- Unit 11 (shapes): 11a and 11b done and confirmed by the owner (2026-12-07); 11c-1 (polygon engine) done; 11c-2 (triangle, arrow, star tools + ribbon buttons) in progress; 11d (curve) open.
 
 ## Next Up
 

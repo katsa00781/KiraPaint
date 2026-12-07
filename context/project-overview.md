@@ -75,6 +75,15 @@ needs no account, and is distributed only to the family's own Macs.
   horizontal, vertical or 45°. Paint's "adjust the shape after drawing"
   handles are left for the selection units (13–14). The curve (Paint's
   drag-then-bend tool) is its own unit.
+- Triangle, arrow and star (2026-12-07, provisional until compared with the
+  school PC) also fill the dragged box and work like the rectangle (colors,
+  Outline/Fill menus, Shift = square box, one undo step). Triangle: apex at
+  the top middle, base along the bottom edge. Arrow: Paint's right arrow —
+  the head is the right half of the box, the shaft is the middle half of
+  the box height. Star: a five-pointed star, one point straight up,
+  stretched to the box. Thick outlines are drawn with round ends, kept
+  inside the box. Paint's other variants (right triangle, left/up/down
+  arrows, 4- and 6-pointed stars, polygon, hexagon, ...) can follow later.
 - Text box with font and size on the ribbon
 - Rectangle and free-form selection, move, cut/copy/paste, delete, select all
 - Canvas size: a fixed default size (800 × 600 px) that does not follow the
