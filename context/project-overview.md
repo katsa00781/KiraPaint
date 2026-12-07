@@ -84,6 +84,19 @@ needs no account, and is distributed only to the family's own Macs.
   stretched to the box. Thick outlines are drawn with round ends, kept
   inside the box. Paint's other variants (right triangle, left/up/down
   arrows, 4- and 6-pointed stars, polygon, hexagon, ...) can follow later.
+- Curve (Paint's three-step curve, 2026-12-07, details provisional):
+  1. Drag a straight line from the start to the end point.
+  2. Press and drag anywhere: the curve bends towards the mouse; releasing
+     fixes the first bend.
+  3. Press and drag again: this sets the second bend; releasing draws the
+     curve into the picture as one undo step.
+  Until then only a preview is shown. The color is that of the button used
+  for the first drag (left = color 1, right/Ctrl = color 2), the thickness
+  is the Size setting, the ends are round; Outline/Fill do not apply.
+  Choosing another tool, or pressing Enter or Esc, draws the unfinished
+  curve as it is (also one undo step). Ctrl+Z during an unfinished curve
+  throws the curve away and undoes nothing else. A first click without
+  dragging starts nothing.
 - Text box with font and size on the ribbon
 - Rectangle and free-form selection, move, cut/copy/paste, delete, select all
 - Canvas size: a fixed default size (800 × 600 px) that does not follow the

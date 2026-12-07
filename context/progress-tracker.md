@@ -56,9 +56,11 @@ change.
 
 - Phase 1, unit 11c-2 (tools): `ShapeKind` `.triangle`, `.arrow`, `.star`; `ShapeTool` draws them with `PolygonShape` (vertices moved in by half the thickness so the outline stays inside the box; Shift = square box); Shapes group buttons Triangle (`triangle`), Right arrow (`arrowshape.right`), Five-point star (`star`). 3 new `ShapeToolTests` (+ 1 parameterized over the three shapes). App code builds without warnings, 122/122 tests pass. Ribbon is ~870 pt wide (fits the 1000 pt minimum window; the Xcode preview window is narrower and clips it). Not yet tried by hand in the running app.
 
+- Phase 1, unit 11d-1 (engine): `Canvas2D/Engine/Bitmap+Curve.swift` — `drawCurve(from:control1:control2:to:color:size:)` (cubic Bézier as a chain of round-brush lines about 2 px apart) and `curvePoints(...)`. Curve behaviour (three steps, finishing early, Ctrl+Z) written into `project-overview.md` first. `CurveDrawingTests` (5). Commits pushed to GitHub before this step.
+
 ## In Progress
 
-- Unit 11 (shapes): 11a, 11b done and confirmed by the owner (2026-12-07); 11c (triangle, arrow, star) done, awaiting the owner's manual check; 11d (curve) next.
+- Unit 11 (shapes): 11a, 11b done and confirmed by the owner (2026-12-07); 11c (triangle, arrow, star) done, awaiting the owner's manual check; 11d-1 (curve engine) done; 11d-2 (curve tool: multi-stroke tool in the canvas, ribbon button) in progress.
 
 ## Next Up
 
