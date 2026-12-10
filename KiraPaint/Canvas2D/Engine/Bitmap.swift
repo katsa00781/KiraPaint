@@ -258,6 +258,35 @@ nonisolated final class Bitmap {
         }
     }
 
+    // MARK: - Pixel blocks
+
+    /// A copy of the pixels of `rect`, e.g. the content of a selection.
+    /// Returns `nil` if `rect` is empty or not completely inside the bitmap.
+    func copyBlock(_ rect: PixelRect) -> PixelBlock? {
+        guard !rect.isEmpty, bounds.contains(rect) else { return nil }
+        return PixelBlock(width: rect.width, height: rect.height, pixels: readPixels(rect))
+    }
+
+    /// Writes `block` with its top-left corner at `origin`, replacing the
+    /// pixels below it (no blending). Parts outside the bitmap are cut off.
+    /// Returns the rectangle that was written, or `nil` if the block lies
+    /// completely outside.
+    @discardableResult
+    func draw(_ block: PixelBlock, at origin: PixelPoint) -> PixelRect? {
+        let placed = PixelRect(x: origin.x, y: origin.y, width: block.width, height: block.height)
+        guard let area = placed.intersection(bounds) else { return nil }
+        willModify(area)
+        let rowBytes = area.width * Self.bytesPerPixel
+        block.pixels.withUnsafeBufferPointer { source in
+            guard let start = source.baseAddress else { return }
+            for row in area.y..<area.maxY {
+                let sourceOffset = ((row - origin.y) * block.width + (area.x - origin.x)) * Self.bytesPerPixel
+                (base + row * stride + area.x * Self.bytesPerPixel).update(from: start + sourceOffset, count: rowBytes)
+            }
+        }
+        return area
+    }
+
     /// Runs Core Graphics drawing (e.g. smoothed text) on the bitmap, limited
     /// to `area` (clipped to the bitmap). Only `area` is recorded for undo,
     /// so it must contain everything `body` draws. Inside `body` the context

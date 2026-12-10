@@ -125,6 +125,48 @@ needs no account, and is distributed only to the family's own Macs.
   Bold/italic/underline, opaque background and moving/resizing the box
   after placing it are left for later.
 - Rectangle and free-form selection, move, cut/copy/paste, delete, select all
+- Selection behaviour (owner decisions 2026-12-10; details provisional
+  until compared with the school PC). Built in three steps: rectangle
+  selection with move, Delete and Ctrl+A; then the clipboard; then the
+  free-form selection.
+  1. The Select tool sits in the Image group, the first group of the
+     ribbon (as in Paint). Dragging shows a dashed rectangle; releasing
+     selects that area (the part inside the canvas). A click without
+     dragging only removes an existing selection.
+  2. Dragging inside the selection moves its content (the cursor shows a
+     hand over it). The place it came from is filled with color 2, the
+     background color, as in Paint. Parts moved past the canvas edge are
+     cut off when the selection is placed. Mouse buttons and Ctrl have no
+     color meaning for this tool.
+  3. A press outside the selection, choosing another tool, Esc, Enter or
+     saving places the selection: the whole move is one undo step. That
+     press does not start a new selection. A selection that was never
+     moved adds no undo step.
+  4. Delete (the ⌫ key, and the forward-delete key) fills the selection
+     with color 2 and removes it; one undo step.
+  5. Ctrl+A selects the whole canvas and switches to the Select tool.
+  6. Ctrl+Z with a moved selection throws the move away (the picture is
+     as before the selection) and undoes nothing else; with an unmoved
+     selection it removes the selection and undoes the last step as usual.
+  7. Clipboard (the Mac clipboard, so pictures can go to and come from
+     other apps, e.g. a browser): Ctrl+C copies the selection as an image;
+     Ctrl+X copies it and then fills it with color 2 (one undo step);
+     without a selection both do nothing. Ctrl+V pastes the clipboard image
+     as a new selection at the top-left corner of the canvas, switches to
+     the Select tool and can then be moved; placing it is one undo step,
+     Ctrl+Z before that throws it away. Transparent parts of a pasted image
+     become white (provisional). If the image is bigger than the canvas,
+     the canvas first grows to fit it (at most 4000 × 4000, larger images
+     are cut off; new area white) — this growth is its own undo step.
+  8. Free-form selection: the Select button gets a small menu
+     (Rectangular selection, Free-form selection, as in Paint). Free-form:
+     dragging draws a dashed line that follows the mouse; releasing closes
+     it with a straight line back to the start and selects the pixels
+     inside. Moving, Delete and Ctrl+X affect only the pixels inside the
+     shape; the rest of its bounding box stays unchanged. When copied, the
+     parts of the box outside the shape are white (provisional).
+  Resizing the selection with handles, Ctrl+drag to copy and Paint's
+  "Transparent selection" are left for later.
 - Canvas size: a fixed default size (800 × 600 px) that does not follow the
   window. The user changes it with the mouse like in Paint: drag the handle at
   the bottom-right corner (and the right and bottom edge handles); the size

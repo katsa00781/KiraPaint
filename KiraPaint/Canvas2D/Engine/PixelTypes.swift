@@ -105,3 +105,27 @@ nonisolated struct PixelRect: Equatable, Sendable {
         other.x >= x && other.y >= y && other.maxX <= maxX && other.maxY <= maxY
     }
 }
+
+/// A rectangle of pixels taken out of a bitmap, e.g. the content of a
+/// selection. RGBA bytes (premultiplied), row by row from the top, no padding.
+nonisolated struct PixelBlock: Equatable, Sendable {
+    let width: Int
+    let height: Int
+    let pixels: [UInt8]
+
+    /// Returns `nil` if the size is not positive or `pixels` does not hold
+    /// exactly `width * height * 4` bytes.
+    init?(width: Int, height: Int, pixels: [UInt8]) {
+        guard width > 0, height > 0, pixels.count == width * height * 4 else { return nil }
+        self.width = width
+        self.height = height
+        self.pixels = pixels
+    }
+
+    /// The color at (`x`, `y`) of the block, or `nil` outside it.
+    func pixel(x: Int, y: Int) -> PixelColor? {
+        guard x >= 0, y >= 0, x < width, y < height else { return nil }
+        let i = (y * width + x) * 4
+        return PixelColor(r: pixels[i], g: pixels[i + 1], b: pixels[i + 2], a: pixels[i + 3])
+    }
+}

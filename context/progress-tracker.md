@@ -6,11 +6,12 @@ change.
 ## Current Phase
 
 - Phase 0 (prototype) — complete (2026-12-04)
-- Phase 1 (2D MVP) — in progress: units 5–10 done and confirmed (ribbon, canvas resize, size picker, eraser, fill bucket, color picker, round brush); unit 11 (shapes) done and confirmed; unit 12 (text box) done, awaiting the owner's manual check; units 13–16 open
+- Phase 1 (2D MVP) — in progress: units 5–10 done and confirmed (ribbon, canvas resize, size picker, eraser, fill bucket, color picker, round brush); unit 11 (shapes) done and confirmed; unit 12 (text box) done and confirmed; unit 13 (selection) in progress; units 14–16 open
 
 ## Current Goal
 
-- Unit 12: text box (simple version), split into 12a (engine text drawing), 12b (state + text box editing on the canvas), 12c (Text button + Text bar). All done 2026-12-10; next: the owner's manual check, then unit 13 (selection)
+- Unit 13: selection, split into 13a (engine: pixel blocks), 13b (rectangle selection, move, Delete, Ctrl+A, Image group), 13c (Mac clipboard Ctrl+C/X/V, canvas grows for big pastes), 13d (free-form selection). Behaviour (owner answers 2026-12-10) written into `project-overview.md`
+- Unit 12 (done): text box (simple version), split into 12a (engine text drawing), 12b (state + text box editing on the canvas), 12c (Text button + Text bar). All done 2026-12-10; next: the owner's manual check, then unit 13 (selection)
 - Unit 11 (done): shapes, split into 11a (engine: rectangle and ellipse rasterizing), 11b (line, rectangle, ellipse tools with overlay preview, Shift, Outline/Fill menus, Shapes ribbon group, minimum window ~1000 pt), 11c (triangle, arrow, star), 11d (curve). Behaviour written into `project-overview.md` (2026-12-07)
 - Phase 0 result (for reference): white canvas, pencil, color 1/2 (left/right click, Ctrl+click), undo/redo, save as PNG — all confirmed working by the owner
 
@@ -68,9 +69,12 @@ change.
 - Phase 1, unit 12c (ribbon): Text button (`textformat`) in the Tools group after the color picker; `UI/Ribbon/TextBar` (font family menu from `NSFontManager`, size menu 8–72) shown as an extra row under the ribbon only while the Text tool is selected (as in Windows 11 Paint, keeps the 1000 pt ribbon width). Written into `ui-context.md` first. Text bar checked in the preview; 137/137 tests pass. Not yet tried by hand in the running app (device interaction tools do not support macOS apps).
 - 2026-12-10: unit 11 (triangle, arrow, star, curve) confirmed working by the owner.
 
+- 2026-12-10: unit 12 (text box) confirmed working by the owner.
+- Phase 1, unit 13a (engine): `PixelBlock` (a copied rectangle of RGBA pixels) in `PixelTypes.swift`, `Bitmap.copyBlock(_:)` and `Bitmap.draw(_:at:)` (writes a block without blending, cut off at the canvas edge, recorded for undo). Selection behaviour written into `project-overview.md` first. `PixelBlockTests` (5). 142/142 tests pass.
+
 ## In Progress
 
-- Unit 12 (text box): all sub-units done, awaiting the owner's manual check.
+- Unit 13 (selection): 13a done; 13b next.
 
 ## Next Up
 
@@ -83,6 +87,8 @@ change.
   - 10: brush — plain round Brush done and confirmed by the owner; further brush types (calligraphy, airbrush, crayon) optional, one unit each, only if the owner asks
   - 11–12: shapes, text box
   - Layout: decided 2026-12-07 — wider minimum window (~1000 pt), one ribbon row as in Paint
+  - 13: selection (rectangle, move, Delete, Ctrl+A, clipboard, free-form) — in progress
+  - 13+: left, up and down arrow shapes (owner decision 2026-12-10, small unit after 13)
   - 13–14: selection (rectangle, free-form, move, cut/copy/paste/delete, select all), then resize/skew dialog, rotate, flip, crop
   - 15: zoom (Ctrl+scroll), rulers, gridlines, status bar
   - 16: File/Edit/View menus, New, Open, JPEG/BMP save
@@ -101,7 +107,7 @@ change.
 - Tool icons: SF Symbols has no paint-bucket (checked on this system), so the fill tool uses `drop.fill` for now. Paint's tools have their own look — draw own vector icons for the tools (needs permission to add to `Assets.xcassets`, which is protected) or as SwiftUI shapes
 - The palette colors (`ui-context.md`, classic Paint default) and the four sizes 1/3/5/8 px are provisional — compare with the school PC's Paint
 - Shapes (provisional, check on the school PC): with Shift, is the square/circle side the shorter or the longer side of the dragged box (now the shorter)? Does Paint draw a thick outline inside the box or centered on its edge (now inside)?
-- Owner remark 2026-12-10: the arrow cannot be rotated. Paint does not rotate shapes either; it has separate left/up/down arrow shapes, and rotation comes with the selection (units 13–14). Add left/up/down arrows as extra shapes? Ask the owner when planning 13–14
+- Selection (provisional, check on the school PC): Ctrl+V places the paste at the top-left of the canvas (Paint: top-left of the visible area); transparent parts of a pasted image become white; copied free-form selections are white outside the shape; growing the canvas for a big paste is a separate undo step from placing the paste
 - Text box (provisional, check on the school PC): click box width 200 px; Esc draws the text (does Paint's Esc throw it away?); default font Arial 12 instead of Calibri 11; is the text color always color 1 in Paint (here right click = color 2, invariant 5)?
 - The test target has one old warning (`BitmapResizeTests.swift:62`, unused result of `resize`); fix it with `_ =` when that file is next touched, or now if the owner wants
 - Doc says `Tests/` folder; the Xcode test target folder is `KiraPaintTests/` — tests live there.
