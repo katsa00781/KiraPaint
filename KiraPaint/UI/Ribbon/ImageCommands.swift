@@ -3,7 +3,7 @@
 //  KiraPaint
 //
 //  The small buttons of the Image group, one below the other as in
-//  Windows 11 Paint: Crop and Rotate ▾ (Resize and skew comes with its unit).
+//  Windows 11 Paint: Crop, Resize and skew, Rotate ▾.
 //
 
 import SwiftUI
@@ -19,6 +19,11 @@ struct ImageCommands: View {
             }
             .disabled(canvas?.hasSelection != true)
             .help("Crop to the selection (Ctrl+Shift+X)")
+            SmallRibbonButton(title: "Resize and skew", systemImage: "arrow.up.left.and.arrow.down.right") {
+                canvas?.perform(.openResizeDialog)
+            }
+            .disabled(canvas == nil)
+            .help("Resize and skew (Ctrl+W)")
             Menu {
                 rotateItem("Rotate right 90°", systemImage: "rotate.right", .rotateRight)
                 rotateItem("Rotate left 90°", systemImage: "rotate.left", .rotateLeft)

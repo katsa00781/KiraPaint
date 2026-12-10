@@ -21,8 +21,13 @@ final class CanvasModel {
     private(set) var width: Int
     private(set) var height: Int
 
-    /// `true` while the canvas shows a selection; set by the canvas view.
-    var hasSelection = false
+    /// The selection as shown on the canvas, `nil` without one; set by the
+    /// canvas view.
+    var selectionRect: PixelRect?
+    var hasSelection: Bool { selectionRect != nil }
+    /// `true` while the Resize and Skew dialog is open (Ctrl+W or the
+    /// ribbon button).
+    var showsResizeDialog = false
     /// Runs a ribbon command on the canvas view, which knows the selection;
     /// set by the canvas view.
     @ObservationIgnored var commandHandler: ((CanvasCommand) -> Void)?
@@ -93,4 +98,9 @@ enum CanvasCommand: Equatable {
     case crop
     /// Rotate, flip, resize or skew the selection, or else the whole picture.
     case transform(ImageTransform)
+    /// Opens the Resize and Skew dialog (Ctrl+W or the ribbon button).
+    case openResizeDialog
+    /// The Resize and Skew dialog's OK: resize to the size, then skew by the
+    /// angles in degrees, as one change.
+    case resizeAndSkew(width: Int, height: Int, horizontal: Double, vertical: Double)
 }

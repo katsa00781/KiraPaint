@@ -24,6 +24,9 @@ struct ContentView: View {
                     CanvasArea(model: canvas)
                 }
                 .background(Theme.bgBase)
+                .sheet(isPresented: Bindable(canvas).showsResizeDialog) {
+                    ResizeDialog(canvas: canvas)
+                }
             } else {
                 Text("The canvas could not be created.")
                     .foregroundStyle(Theme.error)

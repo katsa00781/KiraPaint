@@ -206,8 +206,8 @@ final class CanvasView: NSView {
     /// Redraws the canvas, updates the hand cursor over a selection and
     /// tells the ribbon whether there is a selection.
     private func pendingToolChanged() {
-        let hasSelection = pendingTool is SelectionTool
-        if model.hasSelection != hasSelection { model.hasSelection = hasSelection }
+        let selection = (pendingTool as? SelectionTool)?.currentRect
+        if model.selectionRect != selection { model.selectionRect = selection }
         window?.invalidateCursorRects(for: self)
         needsDisplay = true
     }
@@ -330,7 +330,48 @@ final class CanvasView: NSView {
         switch command {
         case .crop: crop()
         case .transform(let transform): apply(transform)
+        case .openResizeDialog: showResizeDialog()
+        case .resizeAndSkew(let width, let height, let horizontal, let vertical):
+            resizeAndSkew(width: width, height: height, horizontal: horizontal, vertical: vertical)
         }
+    }
+
+    /// The Resize and Skew dialog's OK: on the selection (placed later as one
+    /// undo step), or on the whole picture as one undo step. New corners of
+    /// a skew get color 2.
+    private func resizeAndSkew(width: Int, height: Int, horizontal: Double, vertical: Double) {
+        guard activeTool == nil else { return }
+        var steps: [ImageTransform] = [.resize(width: width, height: height)]
+        if horizontal != 0 || vertical != 0 {
+            steps.append(.skew(horizontal: horizontal, vertical: vertical, background: document.colors.color2))
+        }
+        if var selection = pendingTool as? SelectionTool {
+            for step in steps where !selection.transform(step, bitmap: bitmap) {
+                NSSound.beep()
+                return
+            }
+            pendingTool = selection
+            updatePreview()
+            pendingToolChanged()
+            return
+        }
+        finishPendingTool()
+        var result = bitmap.copyBlock(bitmap.bounds)
+        for step in steps { result = result?.transformed(step) }
+        if let result, model.apply(.replace(result)) {
+            document.isDirty = true
+        } else {
+            NSSound.beep()
+        }
+        needsDisplay = true
+    }
+
+    /// Ctrl+W: opens the Resize and Skew dialog (an unfinished curve or text
+    /// box is drawn first).
+    private func showResizeDialog() {
+        guard activeTool == nil else { return }
+        if !(pendingTool is SelectionTool) { finishPendingTool() }
+        model.showsResizeDialog = true
     }
 
     /// Rotates, flips, resizes or skews the selection (it stays a selection
@@ -495,8 +536,8 @@ final class CanvasView: NSView {
     // MARK: - Keyboard
 
     /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
-    /// Ctrl+C/X/V copy, cut and paste, Ctrl+Shift+X crop, Ctrl+S save,
-    /// Ctrl+Shift+S save as.
+    /// Ctrl+C/X/V copy, cut and paste, Ctrl+Shift+X crop, Ctrl+W resize and
+    /// skew, Ctrl+S save, Ctrl+Shift+S save as.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.control),
@@ -523,6 +564,9 @@ final class CanvasView: NSView {
             return true
         case "x" where hasShift:
             crop()
+            return true
+        case "w" where !hasShift:
+            showResizeDialog()
             return true
         case "x" where !hasShift:
             cutSelection()
