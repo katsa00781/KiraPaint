@@ -258,6 +258,20 @@ nonisolated final class Bitmap {
         }
     }
 
+    /// Runs Core Graphics drawing (e.g. smoothed text) on the bitmap, limited
+    /// to `area` (clipped to the bitmap). Only `area` is recorded for undo,
+    /// so it must contain everything `body` draws. Inside `body` the context
+    /// has Core Graphics coordinates: the origin is the bottom-left corner
+    /// and `y` grows upwards (pixel row `r` is `height - r - 1`).
+    func drawWithContext(in area: PixelRect, _ body: (CGContext) -> Void) {
+        guard let area = area.intersection(bounds) else { return }
+        willModify(area)
+        context.saveGState()
+        context.clip(to: CGRect(x: area.x, y: height - area.maxY, width: area.width, height: area.height))
+        body(context)
+        context.restoreGState()
+    }
+
     // MARK: - Canvas size
 
     /// Changes the bitmap size and returns what undo needs, or `nil` if the

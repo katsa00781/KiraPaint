@@ -98,6 +98,32 @@ needs no account, and is distributed only to the family's own Macs.
   throws the curve away and undoes nothing else. A first click without
   dragging starts nothing.
 - Text box with font and size on the ribbon
+- Text behaviour (owner decision 2026-12-10, simple version; details
+  provisional until compared with the school PC):
+  1. With the Text tool, a click places a text box at that point (200 px
+     wide, provisional); a drag places a box of the dragged size. The box
+     never reaches past the right edge of the canvas.
+  2. Kira types into the box: letters with accents (á, é, ő, ű ...), Enter
+     for a new line, Backspace, arrow keys, clicking inside the box moves
+     the cursor. Text wraps at the box width; the box grows downwards when
+     the text needs more room. A dashed frame shows the box.
+  3. The text color is color 1 for a left click and color 2 for a right
+     click or Ctrl+click (invariant 5); picking another palette color
+     while typing recolors the text. The background is transparent; the
+     text is smoothed (anti-aliased) as in Paint.
+  4. Font and size apply to the whole box and can be changed while typing.
+     They are chosen in a Text group that appears on the ribbon only while
+     the Text tool is selected (as in Paint). Fonts: the fonts installed on
+     the Mac; sizes: Paint's list 8–72 pt, measured as in Paint (1 pt =
+     4/3 px); default Arial 12 pt (provisional; Paint uses Calibri 11,
+     which a Mac usually does not have).
+  5. A click outside the box, choosing another tool, Esc, or saving draws
+     the text into the picture as one undo step. The click that ends the
+     box does not start a new one. An empty box draws nothing and adds no
+     undo step. Ctrl+Z while the box is open throws the text away and
+     undoes nothing else.
+  Bold/italic/underline, opaque background and moving/resizing the box
+  after placing it are left for later.
 - Rectangle and free-form selection, move, cut/copy/paste, delete, select all
 - Canvas size: a fixed default size (800 × 600 px) that does not follow the
   window. The user changes it with the mouse like in Paint: drag the handle at

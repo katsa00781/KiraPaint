@@ -60,6 +60,8 @@ change.
 
 - Phase 1, unit 11d-2 (curve tool): `Canvas2D/Tools/CurveTool` (drag the line, drag the first bend — pulls both controls — drag the second bend; only the last mouse up draws; a first click without drag starts nothing), `ToolKind.curve`, `Tool` protocol got `isComplete` + `finish(context:)` (defaults: complete, no-op). `CanvasView` keeps an unfinished multi-stroke tool as `pendingTool` with its preview; the next press continues it with the first button's color; choosing another tool (`CanvasRepresentable.updateNSView` → `toolSelectionChanged`), Enter or Esc finishes it as one undo step; Ctrl+Z throws it away; Ctrl+Y is ignored while it is pending; saving finishes it first. Curve button (`point.topleft.down.curvedto.point.bottomright.up`) after Line. `CurveToolTests` (6). App code builds without warnings, 133/133 tests pass, ribbon ~900 pt checked in the preview. Not yet tried by hand in the running app.
 
+- Phase 1, unit 12a (engine): `Bitmap.drawWithContext(in:_:)` (Core Graphics drawing limited to a recorded area) and `Canvas2D/Engine/Bitmap+Text.swift` — `drawText(_:at:font:color:)` (lines of smoothed Core Text, transparent background, returns the changed rectangle, `nil` for empty/space-only text) and `textLineHeight(for:)`. Text behaviour (simple version, owner answers 2026-12-10) written into `project-overview.md` first. `TextDrawingTests` (6). 130/130 tests pass.
+
 ## In Progress
 
 - Unit 11 (shapes): all sub-units done (11a, 11b confirmed; 11c, 11d awaiting the owner's manual check).
