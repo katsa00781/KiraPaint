@@ -44,6 +44,16 @@ final class CanvasModel {
         return true
     }
 
+    /// Transforms the whole picture as one undo step (crop, rotate, flip,
+    /// resize, skew). Returns `false` if the transform is not possible.
+    @discardableResult
+    func apply(_ transform: ImageTransform) -> Bool {
+        guard let step = bitmap.apply(transform) else { return false }
+        undoStack.push(step)
+        syncSize()
+        return true
+    }
+
     /// Returns `true` if a step was undone.
     @discardableResult
     func undo() -> Bool {

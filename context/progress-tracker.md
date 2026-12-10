@@ -78,7 +78,9 @@ change.
 
 ## In Progress
 
-- Unit 13 (selection): all sub-units done (13a–13d), awaiting the owner's manual check.
+- Unit 13 (selection): all sub-units done (13a–13d); selecting confirmed, the rest awaits the owner's check.
+- Phase 1, unit 14a (engine): `Canvas2D/Engine/ImageTransform.swift` — `ImageTransform` (rotate right/left/180, flip horizontal/vertical, crop, smoothed resize, skew with background color; `inverse` for rotate/flip), `PixelBlock.transformed(_:)`, `PixelMask.transformed(_:)` (via an alpha block, kept where ≥ 50 % covered), `Bitmap.apply(_:)` and `replaceAll(with:)`; `TransformStep` (in `ResizeStep.swift`) and `UndoEntry.transform`; `CanvasModel.apply(_:)`. `ImageTransformTests` (12 + parameterized). 182/182 tests pass.
+- Unit 14 (Image group): crop, rotate/flip, resize and skew. Owner answers 2026-12-10: three small stacked buttons next to Select as in Windows 11 Paint (minimum window ~1240 pt), full Resize and Skew dialog (percent/pixels, keep aspect ratio, skew degrees; on the selection if any, otherwise the whole picture). Behaviour written into `project-overview.md`. Split: 14a engine + undo, 14b crop + Image buttons, 14c rotate/flip, 14d Resize and Skew dialog. 14a done.
 - Arrow unit (owner decision 2026-12-10, done), split into A1 (geometry + tool) and A2 (one arrow button with a menu). Behaviour written into `project-overview.md` and `ui-context.md` first.
 - Arrow unit A1: `ArrowDirection` (right, left, up, down) and `PolygonShape.arrow(_:)` replacing `.rightArrow` (the right arrow's vertices are unchanged; the others are mapped from it), `ShapeKind.arrow(ArrowDirection)`. Polygon and shape tests now cover all four arrows, new vertex test for left/up/down. 170/170 tests pass.
 - Arrow unit A2: `DocumentState.arrowDirection` (default right), `UI/Ribbon/ArrowButton` (shows the last chosen arrow, chevron menu Right/Left/Up/Down arrow; choosing selects the tool) in place of the Right arrow button. Ribbon measures exactly 1200 pt (= minimum window). App builds without warnings, 170/170 tests pass, checked in the preview. Not yet tried by hand.
@@ -133,6 +135,7 @@ change.
 - Multi-stroke tools (2026-12-07): a tool reports `isComplete == false` after a mouse up to stay alive; `CanvasView` keeps it as `pendingTool`. Every press still runs inside `beginChange`/`endChange`, but unfinished strokes draw only on the overlay, so they add no undo step and the finished curve is exactly one (invariant 2). Ready for later tools like the text box or a polygon shape.
 - The canvas redraws the whole view on every change (`needsDisplay = true`); fine at 800×600, revisit with dirty rects if drawing lags on large canvases.
 - Engine types (`Bitmap`, `UndoStack`, `UndoStep`, `PixelColor`, `PixelRect`) are marked `nonisolated` so they work despite the MainActor default isolation and can later be used from background tasks.
+- Whole-picture transforms (2026-12-10): rotate and flip are undone by their inverse and save no pixels; crop, resize and skew save the whole picture before the change (one copy per step — up to 64 MB at 4000 × 4000, within the 50-step limit; revisit if memory becomes a problem on the 8 GB Mac). Redo re-runs the transform (deterministic).
 - Undo recording is lazy: `Bitmap.beginChange()` / `endChange()` save "before" pixels only for the touched rectangle, growing it as drawing spreads, so a stroke needs no whole-canvas copy.
 
 - Native macOS (SwiftUI + AppKit) instead of a web app: offline, exact left/right click and Ctrl handling, Swift practice

@@ -184,6 +184,30 @@ needs no account, and is distributed only to the family's own Macs.
   see progress-tracker open questions). Resizing is one undo step: undo
   restores the old size and the cut-off pixels.
 - Resize/skew dialog (Ctrl+W), rotate, flip, crop to selection
+- Image group behaviour (owner decisions 2026-12-10; details provisional
+  until compared with the school PC). Next to the Select button three small
+  buttons, one below the other, as in Windows 11 Paint: Crop, Resize and
+  skew, Rotate ▾.
+  1. Crop (also Ctrl+Shift+X): the canvas becomes the size of the
+     selection and shows only its content (a free-form selection keeps its
+     bounding box; the parts outside the shape become white). Without a
+     selection it does nothing. One undo step.
+  2. Rotate menu: Rotate right 90°, Rotate left 90°, Rotate 180°, Flip
+     vertical, Flip horizontal. With a selection only the selection turns
+     (it stays a selection, its top-left corner stays in place, and its old
+     place gets color 2 when it is placed, like a move); without a
+     selection the whole picture turns and the canvas swaps width and
+     height for a 90° turn. One undo step.
+  3. Resize and skew (also Ctrl+W) opens a dialog: Resize by Percentage
+     (default 100 %) or Pixels, Horizontal and Vertical fields, a "Maintain
+     aspect ratio" checkbox (on by default); Skew (degrees) Horizontal and
+     Vertical (−89…89, default 0). OK applies, Cancel does nothing. It works
+     on the selection if there is one, otherwise on the whole picture (the
+     canvas takes the new size, at most 4000 × 4000; sizes are at least
+     1 px). Resizing is smoothed; skewing slants the picture and makes the
+     box larger, the new corners get color 2 (provisional). One undo step.
+  4. Undo of a whole-picture crop, rotate, resize or skew restores the
+     old size and pixels.
 - Undo/redo, zoom (Ctrl+scroll), rulers, gridlines, status bar
   (cursor position, selection size, canvas size, zoom)
 - New, Open, Save, Save As (PNG, JPEG, BMP)

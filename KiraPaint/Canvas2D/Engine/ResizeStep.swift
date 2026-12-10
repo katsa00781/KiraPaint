@@ -24,3 +24,13 @@ nonisolated struct ResizeStep: Equatable, Sendable {
     /// Old pixels outside the new size (empty when the canvas only grew).
     let cutOff: [SavedArea]
 }
+
+/// One whole-picture transform (crop, rotate, flip, resize, skew). Rotate
+/// and flip are undone by their inverse and save no pixels; the others save
+/// the picture as it was before.
+nonisolated struct TransformStep: Equatable, Sendable {
+    let transform: ImageTransform
+    /// The whole picture before the transform; `nil` when `transform` has
+    /// an inverse.
+    let before: PixelBlock?
+}

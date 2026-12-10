@@ -6,10 +6,12 @@
 //  No AppKit/SwiftUI imports.
 //
 
-/// One undoable operation: drawing in a rectangle, or resizing the canvas.
+/// One undoable operation: drawing in a rectangle, resizing the canvas, or
+/// transforming the whole picture.
 nonisolated enum UndoEntry: Equatable, Sendable {
     case pixels(UndoStep)
     case resize(ResizeStep)
+    case transform(TransformStep)
 }
 
 /// Holds up to `maxSteps` undo steps. Each step stores only what one
@@ -33,6 +35,11 @@ nonisolated struct UndoStack {
     /// Records a committed canvas resize (same rules as the drawing `push`).
     mutating func push(_ step: ResizeStep) {
         record(.resize(step))
+    }
+
+    /// Records a whole-picture transform (same rules as the drawing `push`).
+    mutating func push(_ step: TransformStep) {
+        record(.transform(step))
     }
 
     private mutating func record(_ entry: UndoEntry) {
@@ -85,6 +92,12 @@ nonisolated struct UndoStack {
                 bitmap.restore(area.pixels, in: area.rect)
             }
             return true
+        case .transform(let step):
+            if let before = step.before {
+                return bitmap.replaceAll(with: before)
+            }
+            guard let inverse = step.transform.inverse else { return false }
+            return bitmap.apply(inverse) != nil
         }
     }
 
@@ -95,6 +108,8 @@ nonisolated struct UndoStack {
         case .resize(let step):
             guard bitmap.width == step.oldWidth, bitmap.height == step.oldHeight else { return false }
             return bitmap.setSize(width: step.newWidth, height: step.newHeight, fill: step.fill)
+        case .transform(let step):
+            return bitmap.apply(step.transform) != nil
         }
     }
 }
