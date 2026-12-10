@@ -12,30 +12,36 @@ struct ShapeOptions: View {
 
     var body: some View {
         @Bindable var document = document
-        Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 4) {
-            GridRow {
-                Text("Outline")
+        // As in Paint: two buttons named Outline and Fill; the menu marks
+        // the chosen option with a checkmark.
+        VStack(alignment: .leading, spacing: 4) {
+            Menu {
                 Picker("Outline", selection: $document.shapeOutline) {
                     ForEach(ShapeOutline.allCases, id: \.self) { option in
                         Text(option.title).tag(option)
                     }
                 }
-                .help("Outline of the shape")
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } label: {
+                Text("Outline")
             }
-            GridRow {
-                Text("Fill")
+            .help("Outline of the shape: \(document.shapeOutline.title)")
+            Menu {
                 Picker("Fill", selection: $document.shapeFill) {
                     ForEach(ShapeFill.allCases, id: \.self) { option in
                         Text(option.title).tag(option)
                     }
                 }
-                .help("Fill of the shape (the other color)")
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } label: {
+                Text("Fill")
             }
+            .help("Fill of the shape (the other color): \(document.shapeFill.title)")
         }
-        .pickerStyle(.menu)
-        .labelsHidden()
         .font(.system(size: 11))
         .foregroundStyle(Theme.textPrimary)
-        .frame(width: 160)
+        .frame(width: 110)
     }
 }

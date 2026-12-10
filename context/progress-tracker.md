@@ -76,6 +76,7 @@ change.
 ## In Progress
 
 - Unit 13 (selection): 13a, 13b done; 13c (clipboard) next.
+- Ribbon fix (owner decision 2026-12-10): Outline/Fill menus 160 → 110 pt, button spacing 4 → 2 pt, group spacing 8 → 6 pt; ribbon now measures 1186 pt, minimum window width 1000 → 1200 pt. `ui-context.md` updated. The menus at 110 pt cut off their value ("Sol…"), so they became Paint-style "Outline ▾" / "Fill ▾" menu buttons with a checkmark on the chosen option. Checked in the preview, 151/151 tests pass.
 
 ## Next Up
 
@@ -87,7 +88,7 @@ change.
   - 9: color picker — done and confirmed by the owner
   - 10: brush — plain round Brush done and confirmed by the owner; further brush types (calligraphy, airbrush, crayon) optional, one unit each, only if the owner asks
   - 11–12: shapes, text box
-  - Layout: decided 2026-12-07 — wider minimum window (~1000 pt), one ribbon row as in Paint
+  - Layout: decided 2026-12-07 — wider minimum window (~1000 pt), one ribbon row as in Paint; 2026-12-10: measured the ribbon at 1270 pt (earlier ~900 pt estimates were wrong, so the palette was cut off at 1000 pt) — owner chose a more compact ribbon and a 1200 pt minimum window
   - 13: selection (rectangle, move, Delete, Ctrl+A, clipboard, free-form) — in progress
   - 13+: left, up and down arrow shapes (owner decision 2026-12-10, small unit after 13)
   - 13–14: selection (rectangle, free-form, move, cut/copy/paste/delete, select all), then resize/skew dialog, rotate, flip, crop
@@ -110,7 +111,6 @@ change.
 - Shapes (provisional, check on the school PC): with Shift, is the square/circle side the shorter or the longer side of the dragged box (now the shorter)? Does Paint draw a thick outline inside the box or centered on its edge (now inside)?
 - Selection (provisional, check on the school PC): Ctrl+V places the paste at the top-left of the canvas (Paint: top-left of the visible area); transparent parts of a pasted image become white; copied free-form selections are white outside the shape; growing the canvas for a big paste is a separate undo step from placing the paste
 - Text box (provisional, check on the school PC): click box width 200 px; Esc draws the text (does Paint's Esc throw it away?); default font Arial 12 instead of Calibri 11; is the text color always color 1 in Paint (here right click = color 2, invariant 5)?
-- Ribbon width (found 2026-12-10 by measuring): the ribbon needs 1270 pt, but the minimum window width is 1000 pt (the earlier "~900 pt" estimates were wrong), so in a narrow window the right end (palette) is cut off. Asked the owner how to fix it
 - The test target has one old warning (`BitmapResizeTests.swift:62`, unused result of `resize`); fix it with `_ =` when that file is next touched, or now if the owner wants
 - Doc says `Tests/` folder; the Xcode test target folder is `KiraPaintTests/` — tests live there.
 

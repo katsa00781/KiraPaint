@@ -12,7 +12,7 @@ struct Ribbon: View {
     @Environment(DocumentState.self) private var document
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: 6) {
             RibbonGroup(label: "Image") {
                 ToolButton(
                     title: "Select",
@@ -23,7 +23,7 @@ struct Ribbon: View {
                 }
             }
             RibbonGroup(label: "Tools") {
-                HStack(spacing: 4) {
+                HStack(spacing: 2) {
                     ToolButton(
                         title: "Pencil",
                         systemImage: "pencil",
@@ -69,8 +69,8 @@ struct Ribbon: View {
                 }
             }
             RibbonGroup(label: "Shapes") {
-                HStack(spacing: 8) {
-                    HStack(spacing: 4) {
+                HStack(spacing: 6) {
+                    HStack(spacing: 2) {
                         shapeButton(.line, title: "Line", systemImage: "line.diagonal")
                         ToolButton(
                             title: "Curve",

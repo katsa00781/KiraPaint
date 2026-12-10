@@ -58,9 +58,13 @@ The pixel value appears only in the tooltip and for VoiceOver. No slider
 (a slider is Paint 3D behaviour, not Paint's).
 
 Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
-`point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right`, `star` so far), then two small menus: Outline (No outline,
+`point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right`, `star` so far), then two small menu buttons labelled "Outline" and
+"Fill" (as in Paint; the menu marks the chosen option): Outline (No outline,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
-1000 pt so the whole ribbon stays in one row.
+1200 pt so the whole ribbon (measured 1186 pt, 2026-12-10) stays in one
+row: the Outline/Fill menus are 110 pt wide, tool buttons are 2 pt apart,
+groups 6 pt apart. Measure the ribbon (`NSHostingView.fittingSize`) when
+adding ribbon controls and raise the minimum if needed.
 
 Image group (first group of the ribbon): the Select button
 (`rectangle.dashed`, title "Select"). A selection is shown with the same

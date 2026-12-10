@@ -31,7 +31,7 @@ struct ContentView: View {
             }
         }
         // Wide enough for the whole ribbon in one row, as in Paint.
-        .frame(minWidth: 1000, minHeight: 300)
+        .frame(minWidth: 1200, minHeight: 300)
         // The app is light only (ui-context.md), also when the Mac uses dark mode.
         .preferredColorScheme(.light)
     }
