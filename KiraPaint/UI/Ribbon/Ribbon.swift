@@ -3,7 +3,7 @@
 //  KiraPaint
 //
 //  The ribbon with its groups in Windows Paint order. Groups for features
-//  that do not exist yet (Image, Brushes) are added with those tools.
+//  that do not exist yet (Brushes) are added with those tools.
 //
 
 import SwiftUI
@@ -13,6 +13,15 @@ struct Ribbon: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
+            RibbonGroup(label: "Image") {
+                ToolButton(
+                    title: "Select",
+                    systemImage: "rectangle.dashed",
+                    isSelected: document.tool == .select
+                ) {
+                    document.tool = .select
+                }
+            }
             RibbonGroup(label: "Tools") {
                 HStack(spacing: 4) {
                     ToolButton(

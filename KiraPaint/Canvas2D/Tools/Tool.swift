@@ -45,9 +45,13 @@ protocol Tool {
     var isComplete: Bool { get }
     /// Draws an unfinished multi-stroke shape into the picture as it is now.
     mutating func finish(context: ToolContext)
-    /// `true` when the next press after an unfinished stroke only finishes
-    /// the tool instead of continuing it (the text box).
-    var finishesOnNextPress: Bool { get }
+    /// `true` when a press at `point` after an unfinished stroke only
+    /// finishes the tool instead of continuing it (outside a text box or
+    /// a selection).
+    func finishesOnPress(at point: PixelPoint) -> Bool
+    /// The rectangle the canvas outlines with a dashed frame (a text box or
+    /// a selection), or `nil`.
+    func dashedFrame(canvasWidth: Int) -> PixelRect?
 }
 
 extension Tool {
@@ -55,5 +59,6 @@ extension Tool {
     func drawPreview(on overlay: Bitmap, context: ToolContext) {}
     var isComplete: Bool { true }
     mutating func finish(context: ToolContext) {}
-    var finishesOnNextPress: Bool { false }
+    func finishesOnPress(at point: PixelPoint) -> Bool { false }
+    func dashedFrame(canvasWidth: Int) -> PixelRect? { nil }
 }

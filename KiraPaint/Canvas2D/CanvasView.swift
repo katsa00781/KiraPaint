@@ -69,15 +69,15 @@ final class CanvasView: NSView {
             context.draw(preview, in: bounds)
         }
         context.restoreGState()
-        drawTextBoxFrame()
+        drawDashedFrame()
     }
 
-    /// The dashed frame of a text box being dragged or typed into.
-    private func drawTextBoxFrame() {
+    /// The dashed frame of a text box or a selection.
+    private func drawDashedFrame() {
         let frame: NSRect
         if let textField {
             frame = textField.frame
-        } else if let box = (previewTool as? TextTool)?.currentBox(canvasWidth: bitmap.width) {
+        } else if let box = previewTool?.dashedFrame(canvasWidth: bitmap.width) {
             frame = NSRect(x: box.x, y: box.y, width: box.width, height: box.height)
         } else {
             return
@@ -133,8 +133,8 @@ final class CanvasView: NSView {
         guard activeTool == nil else { return }
         window?.makeFirstResponder(self)
         toolSelectionChanged(to: document.tool)
-        // A press outside an open text box only ends the box.
-        if pendingTool?.finishesOnNextPress == true {
+        // A press outside an open text box or a selection only ends it.
+        if pendingTool?.finishesOnPress(at: pixelPoint(of: event)) == true {
             finishPendingTool()
             return
         }
@@ -185,7 +185,23 @@ final class CanvasView: NSView {
             updatePreview()
         }
         syncTextField()
+        pendingToolChanged()
+    }
+
+    /// Redraws the canvas and updates the hand cursor over a selection.
+    private func pendingToolChanged() {
+        window?.invalidateCursorRects(for: self)
         needsDisplay = true
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        if activeTool == nil, let selection = (pendingTool as? SelectionTool)?.currentRect {
+            addCursorRect(
+                NSRect(x: selection.x, y: selection.y, width: selection.width, height: selection.height),
+                cursor: .openHand
+            )
+        }
     }
 
     private func commitChange() {
@@ -215,7 +231,7 @@ final class CanvasView: NSView {
         commitChange()
         clearPreview()
         syncTextField()
-        needsDisplay = true
+        pendingToolChanged()
     }
 
     /// Throws the unfinished curve away without touching the picture.
@@ -224,7 +240,35 @@ final class CanvasView: NSView {
         pendingKind = nil
         clearPreview()
         syncTextField()
-        needsDisplay = true
+        pendingToolChanged()
+    }
+
+    // MARK: - Selection
+
+    /// Ctrl+A: the whole canvas becomes the selection of the Select tool.
+    private func selectAll() {
+        guard activeTool == nil else { return }
+        if let textField {
+            textField.selectAll(nil)   // inside a text box, Ctrl+A selects its text
+            return
+        }
+        finishPendingTool()
+        document.tool = .select
+        pendingKind = .select
+        pendingTool = SelectionTool(selecting: bitmap.bounds)
+        pendingToolChanged()
+    }
+
+    /// Delete: the selection becomes color 2, as one undo step.
+    private func deleteSelection() {
+        guard activeTool == nil, var selection = pendingTool as? SelectionTool else { return }
+        pendingTool = nil
+        pendingKind = nil
+        bitmap.beginChange()
+        selection.deleteContents(context: toolContext)
+        commitChange()
+        clearPreview()
+        pendingToolChanged()
     }
 
     // MARK: - Text box
@@ -285,10 +329,14 @@ final class CanvasView: NSView {
         )
     }
 
-    /// Enter and Esc finish an unfinished curve.
+    /// Enter and Esc finish an unfinished curve or place a selection; the
+    /// delete keys clear a selection.
     override func keyDown(with event: NSEvent) {
         let returnKey: UInt16 = 36, keypadEnter: UInt16 = 76, escape: UInt16 = 53
-        if pendingTool != nil, [returnKey, keypadEnter, escape].contains(event.keyCode) {
+        let delete: UInt16 = 51, forwardDelete: UInt16 = 117
+        if pendingTool is SelectionTool, [delete, forwardDelete].contains(event.keyCode) {
+            deleteSelection()
+        } else if pendingTool != nil, [returnKey, keypadEnter, escape].contains(event.keyCode) {
             finishPendingTool()
         } else {
             super.keyDown(with: event)
@@ -324,6 +372,7 @@ final class CanvasView: NSView {
         case .shape(let shape): ShapeTool(kind: shape, outline: document.shapeOutline, fill: document.shapeFill)
         case .curve: CurveTool()
         case .text: TextTool(style: document.textStyle)
+        case .select: SelectionTool()
         }
     }
 
@@ -334,8 +383,8 @@ final class CanvasView: NSView {
 
     // MARK: - Keyboard
 
-    /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save,
-    /// Ctrl+Shift+S save as.
+    /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
+    /// Ctrl+S save, Ctrl+Shift+S save as.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.control),
@@ -345,9 +394,17 @@ final class CanvasView: NSView {
         let hasShift = flags.contains(.shift)
 
         switch key {
-        case "z" where !hasShift && pendingTool != nil && activeTool == nil:
-            // Ctrl+Z throws an unfinished curve away and undoes nothing else.
+        case "z" where !hasShift && (pendingTool as? SelectionTool)?.hasMoved == false && activeTool == nil:
+            // An unmoved selection is just removed; the undo works as usual.
             cancelPendingTool()
+            return applyHistory { model.undo() }
+        case "z" where !hasShift && pendingTool != nil && activeTool == nil:
+            // Ctrl+Z throws an unfinished curve, text box or moved selection
+            // away and undoes nothing else.
+            cancelPendingTool()
+            return true
+        case "a" where !hasShift:
+            selectAll()
             return true
         case "z" where !hasShift: return applyHistory { model.undo() }
         case "y" where !hasShift: return applyHistory { model.redo() }

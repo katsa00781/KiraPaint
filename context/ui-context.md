@@ -62,6 +62,12 @@ Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
 1000 pt so the whole ribbon stays in one row.
 
+Image group (first group of the ribbon): the Select button
+(`rectangle.dashed`, title "Select"). A selection is shown with the same
+dashed frame as a text box; the cursor is an open hand over it. The
+free-form choice (a small menu on the Select button) and the crop, resize,
+rotate and flip buttons are added with their units.
+
 Text: the Text tool button (`textformat`, title "Text") sits in the Tools
 group after the color picker. While the Text tool is selected, a Text bar
 appears as an extra row under the ribbon (as in Windows 11 Paint), on the

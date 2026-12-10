@@ -16,6 +16,8 @@ enum ToolKind: Equatable, Sendable {
     case curve
     /// Paint's text box.
     case text
+    /// Paint's rectangular selection (Image group).
+    case select
 }
 
 /// Whether the 2D canvas or the 3D scene is shown. Switching never discards

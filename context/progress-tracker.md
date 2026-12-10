@@ -71,10 +71,11 @@ change.
 
 - 2026-12-10: unit 12 (text box) confirmed working by the owner.
 - Phase 1, unit 13a (engine): `PixelBlock` (a copied rectangle of RGBA pixels) in `PixelTypes.swift`, `Bitmap.copyBlock(_:)` and `Bitmap.draw(_:at:)` (writes a block without blending, cut off at the canvas edge, recorded for undo). Selection behaviour written into `project-overview.md` first. `PixelBlockTests` (5). 142/142 tests pass.
+- Phase 1, unit 13b (rectangle selection): `ToolKind.select`, `Canvas2D/Tools/SelectionTool` (drag selects the part inside the canvas, click selects nothing; a press inside lifts the content and moves it, shown on the overlay with the old place in color 2; `finish` places it as one undo step, nothing when unmoved or moved back; `deleteContents` fills the area with color 2). `Tool` protocol: `finishesOnNextPress` replaced by `finishesOnPress(at:)`, new `dashedFrame(canvasWidth:)` (text box and selection share the dashed frame). `CanvasView`: press outside places, hand cursor over the selection, Delete/forward delete clears, Esc/Enter/tool change/save place, Ctrl+A selects the whole canvas (inside a text box: selects its text), Ctrl+Z throws a moved selection away or removes an unmoved one and undoes as usual. Ribbon: Image group first with the Select button (`rectangle.dashed`); `ui-context.md` updated first. `SelectionToolTests` (9). App builds without warnings, 151/151 tests pass. Not yet tried by hand.
 
 ## In Progress
 
-- Unit 13 (selection): 13a done; 13b next.
+- Unit 13 (selection): 13a, 13b done; 13c (clipboard) next.
 
 ## Next Up
 
@@ -109,6 +110,7 @@ change.
 - Shapes (provisional, check on the school PC): with Shift, is the square/circle side the shorter or the longer side of the dragged box (now the shorter)? Does Paint draw a thick outline inside the box or centered on its edge (now inside)?
 - Selection (provisional, check on the school PC): Ctrl+V places the paste at the top-left of the canvas (Paint: top-left of the visible area); transparent parts of a pasted image become white; copied free-form selections are white outside the shape; growing the canvas for a big paste is a separate undo step from placing the paste
 - Text box (provisional, check on the school PC): click box width 200 px; Esc draws the text (does Paint's Esc throw it away?); default font Arial 12 instead of Calibri 11; is the text color always color 1 in Paint (here right click = color 2, invariant 5)?
+- Ribbon width (found 2026-12-10 by measuring): the ribbon needs 1270 pt, but the minimum window width is 1000 pt (the earlier "~900 pt" estimates were wrong), so in a narrow window the right end (palette) is cut off. Asked the owner how to fix it
 - The test target has one old warning (`BitmapResizeTests.swift:62`, unused result of `resize`); fix it with `_ =` when that file is next touched, or now if the owner wants
 - Doc says `Tests/` folder; the Xcode test target folder is `KiraPaintTests/` — tests live there.
 

@@ -30,7 +30,7 @@ struct TextTool: Tool {
     var usesPreview: Bool { true }
     /// The press after the box is placed lands outside it (presses inside go
     /// to the text field), and it only ends the box.
-    var finishesOnNextPress: Bool { true }
+    func finishesOnPress(at point: PixelPoint) -> Bool { true }
 
     mutating func mouseDown(at point: PixelPoint, context: ToolContext) {
         guard box == nil else { return }
@@ -58,6 +58,8 @@ struct TextTool: Tool {
     func drawPreview(on overlay: Bitmap, context: ToolContext) {
         draw(on: overlay, context: context)
     }
+
+    func dashedFrame(canvasWidth: Int) -> PixelRect? { currentBox(canvasWidth: canvasWidth) }
 
     /// The box being dragged (before the mouse up) or the placed box.
     func currentBox(canvasWidth: Int) -> PixelRect? {

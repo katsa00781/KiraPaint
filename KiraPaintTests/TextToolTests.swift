@@ -36,7 +36,7 @@ struct TextToolTests {
         place(&tool, from: PixelPoint(x: 10, y: 20), to: PixelPoint(x: 10, y: 20), context: context)
         #expect(tool.box == PixelRect(x: 10, y: 20, width: TextTool.clickBoxWidth, height: tool.lineHeight))
         #expect(!tool.isComplete)
-        #expect(tool.finishesOnNextPress)
+        #expect(tool.finishesOnPress(at: PixelPoint(x: 0, y: 0)))
     }
 
     @Test func clickNearTheRightEdgeKeepsTheBoxInside() {
