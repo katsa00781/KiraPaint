@@ -45,3 +45,13 @@ struct ZoomTests {
         #expect(!state.showsRulers && !state.showsGridlines && state.showsStatusBar)
     }
 }
+
+struct RulerTests {
+
+    @Test func numbersAreAtLeast50PointsApart() {
+        #expect(Ruler.labelStep(zoom: 1) == 50)
+        #expect(Ruler.labelStep(zoom: 8) == 10)
+        #expect(Ruler.labelStep(zoom: 0.125) == 500)
+        #expect(Ruler.labelStep(zoom: 2) == 50)
+    }
+}

@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-/// Main window: a white canvas top-left on the grey workspace.
-/// The ribbon and status bar arrive in Phase 1.
+/// Main window: the ribbon, the workspace with the canvas, the status bar.
 struct ContentView: View {
     @Environment(DocumentState.self) private var document
     @State private var canvas = CanvasModel()
@@ -20,13 +19,10 @@ struct ContentView: View {
                 TextBar()
             }
             if let canvas {
-                ScrollView([.horizontal, .vertical]) {
-                    CanvasArea(model: canvas)
-                }
-                .background(Theme.bgBase)
-                .sheet(isPresented: Bindable(canvas).showsResizeDialog) {
-                    ResizeDialog(canvas: canvas)
-                }
+                Workspace(canvas: canvas)
+                    .sheet(isPresented: Bindable(canvas).showsResizeDialog) {
+                        ResizeDialog(canvas: canvas)
+                    }
                 if document.showsStatusBar {
                     StatusBar(canvas: canvas)
                 }

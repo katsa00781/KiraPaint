@@ -102,7 +102,7 @@ views in `UI/Ribbon/` (`RibbonGroup`, `ToolButton`, `ColorWell`,
 
 - Main window: top menu bar row with File / Edit / View and a 2D/3D segmented switch on the right
 - Ribbon below it with groups in Windows order: Image, Tools, Brushes, Shapes, Size, Colors; each group has its label under the buttons
-- Center: scrollable/zoomable workspace (`--bg-base`) with the white canvas top-left and a resize handle at its bottom-right corner
+- Center: scrollable/zoomable workspace (`--bg-base`) with the white canvas top-left and resize handles on its right edge, bottom edge and bottom-right corner; with View ▸ Rulers a 20 pt pixel ruler (`--bg-surface`, muted ticks, numbers at least 50 pt apart, accent mark at the mouse position) along its top and left edge; with View ▸ Gridlines thin lines between the pixels from 400 % zoom
 - Right side: Layers panel (later phase) in 2D, properties panel (color, material, size) in 3D
 - Bottom status bar (26 pt, `--bg-surface`, top border, 11 pt text, monospaced digits): icon + mouse position, icon + selection size, icon + canvas size on the left; on the right the zoom percentage, a − button, a 120 pt slider over the zoom levels and a + button. Shown/hidden with View ▸ Status Bar
 - Dialogs (resize/skew, unsaved changes) are centered sheets

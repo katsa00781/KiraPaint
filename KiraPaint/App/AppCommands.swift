@@ -19,6 +19,7 @@ struct ViewCommands: Commands {
                 .disabled(document.zoom <= Zoom.minimum)
             Button("Actual Size") { document.zoom = 1 }
             Divider()
+            Toggle("Rulers", isOn: Bindable(document).showsRulers)
             Toggle("Gridlines", isOn: Bindable(document).showsGridlines)
             Toggle("Status Bar", isOn: Bindable(document).showsStatusBar)
             Divider()
