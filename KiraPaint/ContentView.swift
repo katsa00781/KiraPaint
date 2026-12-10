@@ -27,6 +27,9 @@ struct ContentView: View {
                 .sheet(isPresented: Bindable(canvas).showsResizeDialog) {
                     ResizeDialog(canvas: canvas)
                 }
+                if document.showsStatusBar {
+                    StatusBar(canvas: canvas)
+                }
             } else {
                 Text("The canvas could not be created.")
                     .foregroundStyle(Theme.error)

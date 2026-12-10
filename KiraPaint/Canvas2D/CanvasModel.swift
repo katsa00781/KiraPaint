@@ -25,6 +25,9 @@ final class CanvasModel {
     /// canvas view.
     var selectionRect: PixelRect?
     var hasSelection: Bool { selectionRect != nil }
+    /// The picture pixel under the mouse, `nil` when the mouse is outside
+    /// the picture; set by the canvas view, shown in the status bar.
+    var cursorPoint: PixelPoint?
     /// `true` while the Resize and Skew dialog is open (Ctrl+W or the
     /// ribbon button).
     var showsResizeDialog = false

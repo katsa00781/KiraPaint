@@ -80,6 +80,32 @@ final class CanvasView: NSView {
         bounds.width > 0 ? frame.width / bounds.width : 1
     }
 
+    // MARK: - Mouse position (status bar)
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas { removeTrackingArea(area) }
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self
+        ))
+    }
+
+    override func mouseMoved(with event: NSEvent) { showCursorPosition(of: event) }
+    override func mouseExited(with event: NSEvent) { setCursorPoint(nil) }
+
+    /// Tells the status bar which picture pixel is under the mouse.
+    private func showCursorPosition(of event: NSEvent) {
+        let point = pixelPoint(of: event)
+        let inside = (0..<bitmap.width).contains(point.x) && (0..<bitmap.height).contains(point.y)
+        setCursorPoint(inside ? point : nil)
+    }
+
+    private func setCursorPoint(_ point: PixelPoint?) {
+        if model.cursorPoint != point { model.cursorPoint = point }
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if let zoomMonitor {
@@ -241,6 +267,7 @@ final class CanvasView: NSView {
     }
 
     private func continueStroke(with event: NSEvent) {
+        showCursorPosition(of: event)
         activeTool?.mouseDragged(to: pixelPoint(of: event), context: toolContext)
         updatePreview()
         needsDisplay = true

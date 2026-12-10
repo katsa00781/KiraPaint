@@ -20,6 +20,13 @@ struct ZoomTests {
         #expect(Zoom.zoomedOut(from: 1.4) == 1)
     }
 
+    @Test func sliderShowsTheNearestLevel() {
+        #expect(Zoom.nearestLevelIndex(to: 1) == 3)
+        #expect(Zoom.nearestLevelIndex(to: 1.4) == 3)
+        #expect(Zoom.nearestLevelIndex(to: 7.9) == Zoom.levels.count - 1)
+        #expect(Zoom.nearestLevelIndex(to: 0.1) == 0)
+    }
+
     @Test func pinchIsClamped() {
         #expect(Zoom.clamped(20) == 8)
         #expect(Zoom.clamped(0.01) == 0.125)

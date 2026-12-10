@@ -23,6 +23,11 @@ nonisolated enum Zoom {
         levels.last { $0 < zoom - 1e-9 } ?? minimum
     }
 
+    /// The index in `levels` of the level closest to `zoom` (for the slider).
+    static func nearestLevelIndex(to zoom: Double) -> Int {
+        levels.indices.min { abs(levels[$0] - zoom) < abs(levels[$1] - zoom) } ?? 0
+    }
+
     /// `zoom` kept within `minimum...maximum` (for the pinch).
     static func clamped(_ zoom: Double) -> Double {
         min(max(zoom, minimum), maximum)
