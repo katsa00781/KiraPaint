@@ -129,3 +129,32 @@ nonisolated struct PixelBlock: Equatable, Sendable {
         return PixelColor(r: pixels[i], g: pixels[i + 1], b: pixels[i + 2], a: pixels[i + 3])
     }
 }
+
+/// Which pixels of a rectangle belong to a free-form selection. Row by row
+/// from the top, like `PixelBlock`.
+nonisolated struct PixelMask: Equatable, Sendable {
+    let width: Int
+    let height: Int
+    let bits: [Bool]
+
+    /// `true` if (`x`, `y`) of the rectangle belongs to the mask.
+    func contains(x: Int, y: Int) -> Bool {
+        x >= 0 && y >= 0 && x < width && y < height && bits[y * width + x]
+    }
+
+    /// The runs of pixels in `row` that belong to the mask, as first column
+    /// and width.
+    func runs(inRow row: Int) -> [(x: Int, width: Int)] {
+        var result: [(x: Int, width: Int)] = []
+        var start: Int?
+        for x in 0...width {
+            let inside = x < width && bits[row * width + x]
+            if inside, start == nil { start = x }
+            if !inside, let first = start {
+                result.append((first, x - first))
+                start = nil
+            }
+        }
+        return result
+    }
+}
