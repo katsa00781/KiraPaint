@@ -17,6 +17,7 @@ struct DocumentStateTests {
         #expect(state.shapeOutline == .solid)
         #expect(state.shapeFill == .none)
         #expect(state.textStyle == .standard)
+        #expect(state.selectionShape == .rectangle)
         #expect(state.mode == .twoD)
         #expect(!state.isDirty)
         #expect(state.fileURL == nil)

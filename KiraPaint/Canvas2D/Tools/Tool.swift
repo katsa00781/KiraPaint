@@ -52,6 +52,9 @@ protocol Tool {
     /// The rectangle the canvas outlines with a dashed frame (a text box or
     /// a selection), or `nil`.
     func dashedFrame(canvasWidth: Int) -> PixelRect?
+    /// A line the canvas draws dashed, e.g. the path of a free-form
+    /// selection being dragged; empty for none.
+    var dashedPath: [PixelPoint] { get }
 }
 
 extension Tool {
@@ -61,4 +64,5 @@ extension Tool {
     mutating func finish(context: ToolContext) {}
     func finishesOnPress(at point: PixelPoint) -> Bool { false }
     func dashedFrame(canvasWidth: Int) -> PixelRect? { nil }
+    var dashedPath: [PixelPoint] { [] }
 }

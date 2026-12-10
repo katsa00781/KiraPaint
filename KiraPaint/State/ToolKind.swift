@@ -16,7 +16,8 @@ enum ToolKind: Equatable, Sendable {
     case curve
     /// Paint's text box.
     case text
-    /// Paint's rectangular selection (Image group).
+    /// Paint's selection (Image group); rectangular or free-form as set in
+    /// `DocumentState.selectionShape`.
     case select
 }
 

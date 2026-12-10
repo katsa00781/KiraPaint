@@ -14,13 +14,7 @@ struct Ribbon: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             RibbonGroup(label: "Image") {
-                ToolButton(
-                    title: "Select",
-                    systemImage: "rectangle.dashed",
-                    isSelected: document.tool == .select
-                ) {
-                    document.tool = .select
-                }
+                SelectButton()
             }
             RibbonGroup(label: "Tools") {
                 HStack(spacing: 2) {

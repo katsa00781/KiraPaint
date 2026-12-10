@@ -61,16 +61,20 @@ Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
 `point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right`, `star` so far), then two small menu buttons labelled "Outline" and
 "Fill" (as in Paint; the menu marks the chosen option): Outline (No outline,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
-1200 pt so the whole ribbon (measured 1186 pt, 2026-12-10) stays in one
-row: the Outline/Fill menus are 110 pt wide, tool buttons are 2 pt apart,
+1200 pt so the whole ribbon (measured 1184 pt, 2026-12-10) stays in one
+row: the Outline/Fill menu buttons take their natural width (~92 pt),
+tool buttons are 2 pt apart,
 groups 6 pt apart. Measure the ribbon (`NSHostingView.fittingSize`) when
 adding ribbon controls and raise the minimum if needed.
 
 Image group (first group of the ribbon): the Select button
-(`rectangle.dashed`, title "Select"). A selection is shown with the same
-dashed frame as a text box; the cursor is an open hand over it. The
-free-form choice (a small menu on the Select button) and the crop, resize,
-rotate and flip buttons are added with their units.
+(`rectangle.dashed` for a rectangular, `lasso` for a free-form selection)
+with a small chevron menu next to it: Rectangular selection, Free-form
+selection (checkmark on the current one; choosing one also selects the
+tool). A selection is shown with the same dashed frame as a text box (a
+free-form selection shows its dashed path while dragging, then its
+bounding box); the cursor is an open hand over it. The crop, resize, rotate
+and flip buttons are added with their units.
 
 Text: the Text tool button (`textformat`, title "Text") sits in the Tools
 group after the color picker. While the Text tool is selected, a Text bar

@@ -42,6 +42,6 @@ struct ShapeOptions: View {
         }
         .font(.system(size: 11))
         .foregroundStyle(Theme.textPrimary)
-        .frame(width: 110)
+        .fixedSize()
     }
 }

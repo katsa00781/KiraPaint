@@ -72,8 +72,19 @@ final class CanvasView: NSView {
         drawDashedFrame()
     }
 
-    /// The dashed frame of a text box or a selection.
+    /// The dashed frame of a text box or a selection, or the dashed path of
+    /// a free-form selection being dragged.
     private func drawDashedFrame() {
+        if let points = previewTool?.dashedPath, let first = points.first {
+            let path = NSBezierPath()
+            // Through the pixel centers.
+            path.move(to: NSPoint(x: Double(first.x) + 0.5, y: Double(first.y) + 0.5))
+            for point in points.dropFirst() {
+                path.line(to: NSPoint(x: Double(point.x) + 0.5, y: Double(point.y) + 0.5))
+            }
+            strokeDashed(path)
+            return
+        }
         let frame: NSRect
         if let textField {
             frame = textField.frame
@@ -82,7 +93,10 @@ final class CanvasView: NSView {
         } else {
             return
         }
-        let path = NSBezierPath(rect: frame.insetBy(dx: -1.5, dy: -1.5))
+        strokeDashed(NSBezierPath(rect: frame.insetBy(dx: -1.5, dy: -1.5)))
+    }
+
+    private func strokeDashed(_ path: NSBezierPath) {
         path.lineWidth = 1
         path.setLineDash([4, 2], count: 2, phase: 0)
         NSColor(Theme.textMuted).setStroke()
@@ -419,7 +433,7 @@ final class CanvasView: NSView {
         case .shape(let shape): ShapeTool(kind: shape, outline: document.shapeOutline, fill: document.shapeFill)
         case .curve: CurveTool()
         case .text: TextTool(style: document.textStyle)
-        case .select: SelectionTool()
+        case .select: SelectionTool(shape: document.selectionShape)
         }
     }
 

@@ -20,6 +20,8 @@ final class DocumentState {
     var shapeFill: ShapeFill = .none
     /// Font and size of the Text tool.
     var textStyle: TextStyle = .standard
+    /// Rectangular or free-form, chosen in the Select button's menu.
+    var selectionShape: SelectionShape = .rectangle
     var mode: EditorMode = .twoD
     /// `true` when the picture has changes that are not saved yet.
     var isDirty = false

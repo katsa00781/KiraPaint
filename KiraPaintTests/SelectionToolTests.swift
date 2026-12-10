@@ -128,4 +128,65 @@ struct SelectionToolTests {
         #expect(tool.dashedFrame(canvasWidth: 20) == context.bitmap.bounds)
         #expect(!tool.finishesOnPress(at: PixelPoint(x: 19, y: 19)))
     }
+
+    // MARK: - Free-form
+
+    /// Drags a free-form path through `points`.
+    private func freeForm(_ tool: inout SelectionTool, through points: [PixelPoint], context: ToolContext) {
+        tool.mouseDown(at: points[0], context: context)
+        for point in points.dropFirst() { tool.mouseDragged(to: point, context: context) }
+        tool.mouseUp(at: points[points.count - 1], context: context)
+    }
+
+    /// A triangle around the red square's top-left half: (2,2), (5,2), (2,5).
+    private let triangle = [PixelPoint(x: 2, y: 2), PixelPoint(x: 5, y: 2), PixelPoint(x: 2, y: 5)]
+
+    @Test func freeFormSelectsTheBoundingBoxWithAMask() throws {
+        let context = try makeContext()
+        var tool = SelectionTool(shape: .freeForm)
+        tool.mouseDown(at: triangle[0], context: context)
+        tool.mouseDragged(to: triangle[1], context: context)
+        #expect(tool.dashedPath == [triangle[0], triangle[1]])
+        tool.mouseDragged(to: triangle[2], context: context)
+        tool.mouseUp(at: triangle[2], context: context)
+        #expect(tool.area == PixelRect(x: 2, y: 2, width: 4, height: 4))
+        #expect(tool.mask?.contains(x: 0, y: 0) == true)
+        #expect(tool.mask?.contains(x: 3, y: 3) == false)
+        #expect(tool.dashedPath.isEmpty)
+        #expect(!tool.isComplete)
+    }
+
+    @Test func freeFormMovesOnlyThePixelsInsideTheShape() throws {
+        let context = try makeContext()
+        var tool = SelectionTool(shape: .freeForm)
+        freeForm(&tool, through: triangle, context: context)
+        drag(&tool, from: PixelPoint(x: 2, y: 2), to: PixelPoint(x: 12, y: 2), context: context)
+        tool.finish(context: context)
+        #expect(context.bitmap.pixel(x: 2, y: 2) == blue)         // hole inside the shape
+        #expect(context.bitmap.pixel(x: 5, y: 5) == red)          // outside the shape: untouched
+        #expect(context.bitmap.pixel(x: 12, y: 2) == red)         // moved inside pixel
+        #expect(context.bitmap.pixel(x: 15, y: 5) == .white)      // outside pixel not moved
+    }
+
+    @Test func freeFormDeleteAndCopyUseTheShape() throws {
+        let context = try makeContext()
+        var tool = SelectionTool(shape: .freeForm)
+        freeForm(&tool, through: triangle, context: context)
+        let copied = try #require(tool.selectedPixels(in: context.bitmap))
+        #expect(copied.pixel(x: 0, y: 0) == red)
+        #expect(copied.pixel(x: 3, y: 3) == .white)                // outside the shape: white
+        tool.deleteContents(context: context)
+        #expect(context.bitmap.pixel(x: 2, y: 2) == blue)
+        #expect(context.bitmap.pixel(x: 5, y: 5) == red)
+    }
+
+    @Test func freeFormPathBackToTheStartStillSelects() throws {
+        let context = try makeContext()
+        var tool = SelectionTool(shape: .freeForm)
+        freeForm(&tool, through: triangle + [triangle[0]], context: context)
+        #expect(tool.area != nil)
+        var click = SelectionTool(shape: .freeForm)
+        freeForm(&click, through: [PixelPoint(x: 4, y: 4)], context: context)
+        #expect(click.isComplete)
+    }
 }
