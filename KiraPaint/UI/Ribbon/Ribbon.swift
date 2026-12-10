@@ -50,6 +50,13 @@ struct Ribbon: View {
                     ) {
                         document.tool = .colorPicker
                     }
+                    ToolButton(
+                        title: "Text",
+                        systemImage: "textformat",
+                        isSelected: document.tool == .text
+                    ) {
+                        document.tool = .text
+                    }
                 }
             }
             RibbonGroup(label: "Shapes") {

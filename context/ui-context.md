@@ -62,6 +62,12 @@ Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
 1000 pt so the whole ribbon stays in one row.
 
+Text: the Text tool button (`textformat`, title "Text") sits in the Tools
+group after the color picker. While the Text tool is selected, a Text bar
+appears as an extra row under the ribbon (as in Windows 11 Paint), on the
+`--bg-surface` background with a bottom border: a font menu (installed font
+families) and a size menu (8–72). It disappears when another tool is chosen.
+
 ## Border Radius
 
 | Context           | Class                       |

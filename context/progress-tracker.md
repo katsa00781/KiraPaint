@@ -6,11 +6,12 @@ change.
 ## Current Phase
 
 - Phase 0 (prototype) — complete (2026-12-04)
-- Phase 1 (2D MVP) — in progress: units 5–10 done and confirmed (ribbon, canvas resize, size picker, eraser, fill bucket, color picker, round brush); unit 11 (shapes) in progress; units 12–16 open
+- Phase 1 (2D MVP) — in progress: units 5–10 done and confirmed (ribbon, canvas resize, size picker, eraser, fill bucket, color picker, round brush); unit 11 (shapes) done and confirmed; unit 12 (text box) done, awaiting the owner's manual check; units 13–16 open
 
 ## Current Goal
 
-- Unit 11: shapes, split into 11a (engine: rectangle and ellipse rasterizing), 11b (line, rectangle, ellipse tools with overlay preview, Shift, Outline/Fill menus, Shapes ribbon group, minimum window ~1000 pt), 11c (triangle, arrow, star), 11d (curve). Behaviour written into `project-overview.md` (2026-12-07)
+- Unit 12: text box (simple version), split into 12a (engine text drawing), 12b (state + text box editing on the canvas), 12c (Text button + Text bar). All done 2026-12-10; next: the owner's manual check, then unit 13 (selection)
+- Unit 11 (done): shapes, split into 11a (engine: rectangle and ellipse rasterizing), 11b (line, rectangle, ellipse tools with overlay preview, Shift, Outline/Fill menus, Shapes ribbon group, minimum window ~1000 pt), 11c (triangle, arrow, star), 11d (curve). Behaviour written into `project-overview.md` (2026-12-07)
 - Phase 0 result (for reference): white canvas, pencil, color 1/2 (left/right click, Ctrl+click), undo/redo, save as PNG — all confirmed working by the owner
 
 ## Completed
@@ -64,9 +65,12 @@ change.
 
 - Phase 1, unit 12b (state + canvas): `State/TextStyle.swift` (font family + point size, Paint's size list 8–72, 1 pt = 4/3 px, default Arial 12), `DocumentState.textStyle`, `ToolKind.text`; `Canvas2D/Tools/TextTool` (click = 200 px box moved inside the canvas, drag = dragged box, at least one line high; `finish` draws the lines in the button color); `Tool.finishesOnNextPress` (default `false`); `Canvas2D/TextBoxField` (TextKit 1 `NSTextView` with clear letters: input, accents, cursor, wrapping, Esc; the visible text is the engine preview on the overlay); `CanvasView` shows the field for an open box, draws its dashed frame, a press outside / tool change / Esc / save draws the text as one undo step, Ctrl+Z throws it away, palette and text style changes apply live (`documentChanged`, called from `updateNSView`). `TextToolTests` (6) + 1 `DocumentStateTests`. No ribbon button yet (12c). App builds without warnings, 137/137 tests pass.
 
+- Phase 1, unit 12c (ribbon): Text button (`textformat`) in the Tools group after the color picker; `UI/Ribbon/TextBar` (font family menu from `NSFontManager`, size menu 8–72) shown as an extra row under the ribbon only while the Text tool is selected (as in Windows 11 Paint, keeps the 1000 pt ribbon width). Written into `ui-context.md` first. Text bar checked in the preview; 137/137 tests pass. Not yet tried by hand in the running app (device interaction tools do not support macOS apps).
+- 2026-12-10: unit 11 (triangle, arrow, star, curve) confirmed working by the owner.
+
 ## In Progress
 
-- Unit 11 (shapes): all sub-units done (11a, 11b confirmed; 11c, 11d awaiting the owner's manual check).
+- Unit 12 (text box): all sub-units done, awaiting the owner's manual check.
 
 ## Next Up
 
@@ -97,6 +101,8 @@ change.
 - Tool icons: SF Symbols has no paint-bucket (checked on this system), so the fill tool uses `drop.fill` for now. Paint's tools have their own look — draw own vector icons for the tools (needs permission to add to `Assets.xcassets`, which is protected) or as SwiftUI shapes
 - The palette colors (`ui-context.md`, classic Paint default) and the four sizes 1/3/5/8 px are provisional — compare with the school PC's Paint
 - Shapes (provisional, check on the school PC): with Shift, is the square/circle side the shorter or the longer side of the dragged box (now the shorter)? Does Paint draw a thick outline inside the box or centered on its edge (now inside)?
+- Owner remark 2026-12-10: the arrow cannot be rotated. Paint does not rotate shapes either; it has separate left/up/down arrow shapes, and rotation comes with the selection (units 13–14). Add left/up/down arrows as extra shapes? Ask the owner when planning 13–14
+- Text box (provisional, check on the school PC): click box width 200 px; Esc draws the text (does Paint's Esc throw it away?); default font Arial 12 instead of Calibri 11; is the text color always color 1 in Paint (here right click = color 2, invariant 5)?
 - The test target has one old warning (`BitmapResizeTests.swift:62`, unused result of `resize`); fix it with `_ =` when that file is next touched, or now if the owner wants
 - Doc says `Tests/` folder; the Xcode test target folder is `KiraPaintTests/` — tests live there.
 
@@ -128,4 +134,5 @@ change.
 - 2026-12-04 (end): Unit 4 done in two steps (4a PNG writing, 4b save panel + Ctrl+S/Ctrl+Shift+S). Nothing half-finished. The owner then confirmed Ctrl+Z/Y and the save flow work in the running app, so Phase 0 is closed. Resume by planning Phase 1 (ribbon and tools, one feature unit at a time); first decide the default canvas size question.
 - 2026-12-04 (session end): Phase 1 units 5–10 done in one session: ribbon shell with palette (5), canvas resize by mouse with undo (6), line-sample size picker (5b), eraser (7), fill bucket (8), color picker (9), plain round brush (10). Each engine change was done and tested before its tool. State at the end: build without warnings, 83/83 tests pass. Owner confirmed units 5, 5b, 6, 8, 9 by hand; the eraser's left button painting color 2 is intended (owner decision). Not yet confirmed by hand: unit 10 (brush) and the eraser's right-button color eraser. Nothing half-finished. Resume with: the owner's feedback on the brush, then unit 11 (shapes) — first the layout decision for the full ribbon (wider minimum window, second ribbon row, or scrolling ribbon), then the Paint behaviour of shapes written into `project-overview.md`, then code.
 - 2026-12-07: Read all context files and summarized the state. GitHub remote set up and first push done (Phase 0 + units 5–10, `.gitignore`). Owner answers: units 7 and 10 confirmed, wider minimum window for the ribbon, simple shapes (commit on mouse up, adjusting later with selection). Shape behaviour written into `project-overview.md`; units 11a (engine) and 11b (line, rectangle, ellipse tools, preview overlay, Shapes ribbon group) done, 107/107 tests pass. Owner then confirmed 11a/11b and asked for a commit after every sub-unit (done: 11a/11b, 11c-1, 11c-2; pushing only when asked). 11c done in two steps (polygon engine, then the three tools), 122/122 tests pass. Pushed to GitHub at owner request, then 11d done in two steps (curve engine, curve tool with multi-stroke support in the canvas), 133/133 tests pass. Half-finished: nothing. Resume with: the owner's manual check of triangle, arrow, star and curve (3 drags, Enter/Esc, tool switch, Ctrl+Z during a curve); then unit 12 (text box) — first write Paint's text box behaviour into `project-overview.md` and ask the owner the open points.
+- 2026-12-10: Read all context files. Owner confirmed 11c/11d (remark: arrow cannot be rotated — open question). Owner chose the simple text box with the Text bar shown only for the Text tool; behaviour written into `project-overview.md` and `ui-context.md` first. Unit 12 done in three commits (12a engine `drawText`, 12b `TextTool` + `TextBoxField` + canvas, 12c Text button + Text bar), 137/137 tests pass, no app warnings. Not pushed. Half-finished: nothing. Resume with: the owner's manual check of the text box (click and drag placement, typing with accents, wrapping and growing, font/size/color change while typing, click outside / Esc / tool change / Ctrl+S commit, Ctrl+Z throws away, undo afterwards); then unit 13 (selection) — first write Paint's selection behaviour into `project-overview.md`.
 - Estimated effort: Phase 0 ~1 weekend, Phase 1 2–3, Phase 2 2–3, Phase 3 1–2 weekends

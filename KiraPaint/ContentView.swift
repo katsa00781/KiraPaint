@@ -10,11 +10,15 @@ import SwiftUI
 /// Main window: a white canvas top-left on the grey workspace.
 /// The ribbon and status bar arrive in Phase 1.
 struct ContentView: View {
+    @Environment(DocumentState.self) private var document
     @State private var canvas = CanvasModel()
 
     var body: some View {
         VStack(spacing: 0) {
             Ribbon()
+            if document.tool == .text {
+                TextBar()
+            }
             if let canvas {
                 ScrollView([.horizontal, .vertical]) {
                     CanvasArea(model: canvas)
