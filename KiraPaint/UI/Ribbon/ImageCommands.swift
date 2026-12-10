@@ -3,7 +3,7 @@
 //  KiraPaint
 //
 //  The small buttons of the Image group, one below the other as in
-//  Windows 11 Paint: Crop (more are added with their units).
+//  Windows 11 Paint: Crop and Rotate ▾ (Resize and skew comes with its unit).
 //
 
 import SwiftUI
@@ -19,6 +19,34 @@ struct ImageCommands: View {
             }
             .disabled(canvas?.hasSelection != true)
             .help("Crop to the selection (Ctrl+Shift+X)")
+            Menu {
+                rotateItem("Rotate right 90°", systemImage: "rotate.right", .rotateRight)
+                rotateItem("Rotate left 90°", systemImage: "rotate.left", .rotateLeft)
+                rotateItem("Rotate 180°", systemImage: "arrow.trianglehead.2.clockwise", .rotate180)
+                rotateItem(
+                    "Flip vertical", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down", .flipVertical
+                )
+                rotateItem(
+                    "Flip horizontal",
+                    systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right",
+                    .flipHorizontal
+                )
+            } label: {
+                Image(systemName: "rotate.right")
+                    .font(.system(size: 13))
+            }
+            .menuStyle(.borderlessButton)
+            .frame(width: 34, height: 20)
+            .disabled(canvas == nil)
+            .help("Rotate or flip the selection, or the whole picture")
+        }
+    }
+
+    private func rotateItem(_ title: String, systemImage: String, _ transform: ImageTransform) -> some View {
+        Button {
+            canvas?.perform(.transform(transform))
+        } label: {
+            Label(title, systemImage: systemImage)
         }
     }
 }

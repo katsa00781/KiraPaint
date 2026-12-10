@@ -91,4 +91,6 @@ final class CanvasModel {
 enum CanvasCommand: Equatable {
     /// Paint's Crop: the canvas becomes the selection.
     case crop
+    /// Rotate, flip, resize or skew the selection, or else the whole picture.
+    case transform(ImageTransform)
 }

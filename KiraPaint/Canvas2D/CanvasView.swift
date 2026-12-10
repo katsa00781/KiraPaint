@@ -329,7 +329,32 @@ final class CanvasView: NSView {
     private func perform(_ command: CanvasCommand) {
         switch command {
         case .crop: crop()
+        case .transform(let transform): apply(transform)
         }
+    }
+
+    /// Rotates, flips, resizes or skews the selection (it stays a selection
+    /// and is placed later as one undo step), or else the whole picture as
+    /// one undo step. A beep when it is not possible (e.g. too large).
+    private func apply(_ transform: ImageTransform) {
+        guard activeTool == nil else { return }
+        if var selection = pendingTool as? SelectionTool {
+            guard selection.transform(transform, bitmap: bitmap) else {
+                NSSound.beep()
+                return
+            }
+            pendingTool = selection
+            updatePreview()
+            pendingToolChanged()
+            return
+        }
+        finishPendingTool()
+        if model.apply(transform) {
+            document.isDirty = true
+        } else {
+            NSSound.beep()
+        }
+        needsDisplay = true
     }
 
     /// Paint's Crop: the canvas becomes the selection as it is shown now

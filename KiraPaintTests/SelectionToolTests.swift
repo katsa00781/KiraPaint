@@ -198,4 +198,56 @@ struct SelectionToolTests {
         freeForm(&click, through: [PixelPoint(x: 4, y: 4)], context: context)
         #expect(click.isComplete)
     }
+
+    // MARK: - Transforms
+
+    @Test func rotatingASelectionKeepsItsCornerAndLeavesAHole() throws {
+        let context = try makeContext()
+        // Select a 4 × 2 strip: the top half of the red square plus white.
+        var tool = SelectionTool()
+        drag(&tool, from: PixelPoint(x: 2, y: 2), to: PixelPoint(x: 9, y: 3), context: context)
+        let transformed = tool.transform(.rotateRight, bitmap: context.bitmap)
+        #expect(transformed)
+        #expect(tool.currentRect == PixelRect(x: 2, y: 2, width: 2, height: 8))
+        #expect(context.bitmap.pixel(x: 8, y: 2) == .white)        // nothing placed yet
+        tool.finish(context: context)
+        #expect(context.bitmap.pixel(x: 8, y: 2) == blue)          // the old place is color 2
+        #expect(context.bitmap.pixel(x: 2, y: 2) == red)
+        #expect(context.bitmap.pixel(x: 3, y: 5) == red)           // the red part now runs down
+        #expect(context.bitmap.pixel(x: 2, y: 9) == .white)
+    }
+
+    @Test func transformedSelectionIsPlacedEvenWithoutMoving() throws {
+        let context = try makeContext()
+        var tool = SelectionTool()
+        drag(&tool, from: PixelPoint(x: 0, y: 0), to: PixelPoint(x: 5, y: 5), context: context)
+        let transformed = tool.transform(.flipHorizontal, bitmap: context.bitmap)
+        #expect(transformed)
+        context.bitmap.beginChange()
+        tool.finish(context: context)
+        #expect(context.bitmap.endChange() != nil)
+        #expect(context.bitmap.pixel(x: 0, y: 2) == red)
+        #expect(context.bitmap.pixel(x: 5, y: 2) == .white)
+    }
+
+    @Test func freeFormShapeTurnsWithTheContent() throws {
+        let context = try makeContext()
+        var tool = SelectionTool(shape: .freeForm)
+        freeForm(&tool, through: triangle, context: context)
+        let transformed = tool.transform(.flipHorizontal, bitmap: context.bitmap)
+        #expect(transformed)
+        let pixels = try #require(tool.selectedPixels(in: context.bitmap))
+        #expect(pixels.pixel(x: 3, y: 0) == red)                  // the triangle's corner moved right
+        #expect(pixels.pixel(x: 0, y: 3) == .white)
+    }
+
+    @Test func impossibleTransformKeepsTheSelection() throws {
+        let context = try makeContext()
+        var tool = SelectionTool()
+        drag(&tool, from: PixelPoint(x: 0, y: 0), to: PixelPoint(x: 5, y: 5), context: context)
+        let transformed = tool.transform(.resize(width: 99_999, height: 5), bitmap: context.bitmap)
+        #expect(!transformed)
+        #expect(!tool.hasMoved)
+        #expect(tool.currentRect == PixelRect(x: 0, y: 0, width: 6, height: 6))
+    }
 }
