@@ -38,6 +38,13 @@ final class CanvasView: NSView {
     /// Ctrl+scroll of a trackpad arrives in small steps; they add up here.
     private var zoomScrollAmount: CGFloat = 0
 
+    /// View ▸ Gridlines; the lines show only from `gridlinesMinimumZoom`.
+    var showsGridlines = false {
+        didSet { if showsGridlines != oldValue { needsDisplay = true } }
+    }
+    /// Gridlines are shown from 400 % (provisional).
+    static let gridlinesMinimumZoom: CGFloat = 4
+
     init(document: DocumentState, model: CanvasModel) {
         self.document = document
         self.model = model
@@ -162,7 +169,29 @@ final class CanvasView: NSView {
             context.draw(preview, in: picture)
         }
         context.restoreGState()
+        drawGridlines(in: dirtyRect)
         drawDashedFrame()
+    }
+
+    /// Thin lines between the pixels, one screen point wide, only in the
+    /// part being redrawn.
+    private func drawGridlines(in dirtyRect: NSRect) {
+        let scale = zoomScale
+        guard showsGridlines, scale >= Self.gridlinesMinimumZoom else { return }
+        let area = dirtyRect.intersection(NSRect(x: 0, y: 0, width: bitmap.width, height: bitmap.height))
+        guard !area.isEmpty else { return }
+        let path = NSBezierPath()
+        path.lineWidth = 1 / scale
+        for x in stride(from: Int(area.minX.rounded(.up)), through: Int(area.maxX.rounded(.down)), by: 1) {
+            path.move(to: NSPoint(x: CGFloat(x), y: area.minY))
+            path.line(to: NSPoint(x: CGFloat(x), y: area.maxY))
+        }
+        for y in stride(from: Int(area.minY.rounded(.up)), through: Int(area.maxY.rounded(.down)), by: 1) {
+            path.move(to: NSPoint(x: area.minX, y: CGFloat(y)))
+            path.line(to: NSPoint(x: area.maxX, y: CGFloat(y)))
+        }
+        NSColor(Theme.textMuted).withAlphaComponent(0.35).setStroke()
+        path.stroke()
     }
 
     /// The dashed frame of a text box or a selection, or the dashed path of

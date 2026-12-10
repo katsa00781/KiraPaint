@@ -22,6 +22,7 @@ struct CanvasRepresentable: NSViewRepresentable {
         nsView.toolSelectionChanged(to: document.tool)
         nsView.documentChanged()
         nsView.syncBoundsToPicture()
+        nsView.showsGridlines = document.showsGridlines
         nsView.needsDisplay = true
     }
 }
