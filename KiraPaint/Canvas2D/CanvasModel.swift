@@ -21,12 +21,23 @@ final class CanvasModel {
     private(set) var width: Int
     private(set) var height: Int
 
+    /// `true` while the canvas shows a selection; set by the canvas view.
+    var hasSelection = false
+    /// Runs a ribbon command on the canvas view, which knows the selection;
+    /// set by the canvas view.
+    @ObservationIgnored var commandHandler: ((CanvasCommand) -> Void)?
+
     /// Returns `nil` if the size is invalid or the bitmap cannot be allocated.
     init?(width: Int = CanvasModel.defaultWidth, height: Int = CanvasModel.defaultHeight) {
         guard let bitmap = Bitmap(width: width, height: height) else { return nil }
         self.bitmap = bitmap
         self.width = width
         self.height = height
+    }
+
+    /// Asks the canvas view to run `command` (e.g. a ribbon button).
+    func perform(_ command: CanvasCommand) {
+        commandHandler?(command)
     }
 
     /// Records a finished drawing operation as one undo step.
@@ -74,4 +85,10 @@ final class CanvasModel {
         width = bitmap.width
         height = bitmap.height
     }
+}
+
+/// Ribbon commands that work on the selection or the whole picture.
+enum CanvasCommand: Equatable {
+    /// Paint's Crop: the canvas becomes the selection.
+    case crop
 }

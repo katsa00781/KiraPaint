@@ -24,6 +24,9 @@ nonisolated enum ImageTransform: Equatable, Sendable {
     /// rows to the right, vertical moves right columns down. The block
     /// grows to hold the result; new corners get `background`.
     case skew(horizontal: Double, vertical: Double, background: PixelColor)
+    /// Replaces everything with `block`, e.g. cropping to a moved or
+    /// free-form selection.
+    case replace(PixelBlock)
 
     /// The transform that undoes this one without saved pixels, or `nil`
     /// when the old pixels must be saved (crop, resize, skew).
@@ -32,7 +35,7 @@ nonisolated enum ImageTransform: Equatable, Sendable {
         case .rotateRight: .rotateLeft
         case .rotateLeft: .rotateRight
         case .rotate180, .flipHorizontal, .flipVertical: self
-        case .crop, .resize, .skew: nil
+        case .crop, .resize, .skew, .replace: nil
         }
     }
 }
@@ -54,6 +57,8 @@ nonisolated extension PixelBlock {
                 }
             }
             return PixelBlock(width: map.width, height: map.height, pixels: result)
+        case .replace(let block):
+            return block
         case .resize(let newWidth, let newHeight):
             guard (1...Bitmap.maxDimension).contains(newWidth),
                   (1...Bitmap.maxDimension).contains(newHeight),
@@ -170,7 +175,7 @@ nonisolated private struct IndexMap {
             guard !rect.isEmpty, PixelRect(x: 0, y: 0, width: w, height: h).contains(rect) else { return nil }
             (width, height) = (rect.width, rect.height)
             source = { x, y in (rect.x + x, rect.y + y) }
-        case .resize, .skew:
+        case .resize, .skew, .replace:
             return nil
         }
     }

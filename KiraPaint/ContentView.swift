@@ -15,7 +15,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Ribbon()
+            Ribbon(canvas: canvas)
             if document.tool == .text {
                 TextBar()
             }
@@ -31,7 +31,7 @@ struct ContentView: View {
             }
         }
         // Wide enough for the whole ribbon in one row, as in Paint.
-        .frame(minWidth: 1200, minHeight: 300)
+        .frame(minWidth: 1240, minHeight: 300)
         // The app is light only (ui-context.md), also when the Mac uses dark mode.
         .preferredColorScheme(.light)
     }

@@ -141,4 +141,24 @@ struct ImageTransformTests {
         #expect(!model.apply(.resize(width: 5000, height: 10)))
         #expect(model.width == 10 && !model.undo())
     }
+
+    @Test func replaceCropsToAMovedSelectionAndUndoes() throws {
+        let model = try #require(CanvasModel(width: 20, height: 20))
+        let block = try #require(Bitmap(width: 3, height: 2, fill: red)?.copyBlock(PixelRect(x: 0, y: 0, width: 3, height: 2)))
+        #expect(model.apply(.replace(block)))
+        #expect(model.width == 3 && model.height == 2)
+        #expect(model.bitmap.pixel(x: 2, y: 1) == red)
+        #expect(model.undo())
+        #expect(model.width == 20 && model.bitmap.pixel(x: 2, y: 1) == .white)
+        #expect(model.redo())
+        #expect(model.width == 3 && model.bitmap.pixel(x: 2, y: 1) == red)
+    }
+
+    @Test func commandsReachTheHandler() throws {
+        let model = try #require(CanvasModel(width: 5, height: 5))
+        var received: [CanvasCommand] = []
+        model.commandHandler = { received.append($0) }
+        model.perform(.crop)
+        #expect(received == [.crop])
+    }
 }

@@ -38,6 +38,7 @@ final class CanvasView: NSView {
         self.document = document
         self.model = model
         super.init(frame: NSRect(x: 0, y: 0, width: model.width, height: model.height))
+        model.commandHandler = { [weak self] command in self?.perform(command) }
     }
 
     required init?(coder: NSCoder) {
@@ -202,8 +203,11 @@ final class CanvasView: NSView {
         pendingToolChanged()
     }
 
-    /// Redraws the canvas and updates the hand cursor over a selection.
+    /// Redraws the canvas, updates the hand cursor over a selection and
+    /// tells the ribbon whether there is a selection.
     private func pendingToolChanged() {
+        let hasSelection = pendingTool is SelectionTool
+        if model.hasSelection != hasSelection { model.hasSelection = hasSelection }
         window?.invalidateCursorRects(for: self)
         needsDisplay = true
     }
@@ -318,6 +322,27 @@ final class CanvasView: NSView {
         pendingTool = SelectionTool(pasting: block, at: PixelPoint(x: 0, y: 0))
         updatePreview()
         pendingToolChanged()
+    }
+
+    // MARK: - Image commands
+
+    private func perform(_ command: CanvasCommand) {
+        switch command {
+        case .crop: crop()
+        }
+    }
+
+    /// Paint's Crop: the canvas becomes the selection as it is shown now
+    /// (also a moved, pasted or free-form one), as one undo step.
+    private func crop() {
+        guard activeTool == nil,
+              let block = (pendingTool as? SelectionTool)?.selectedPixels(in: bitmap)
+        else { return }
+        cancelPendingTool()
+        if model.apply(.replace(block)) {
+            document.isDirty = true
+        }
+        needsDisplay = true
     }
 
     /// Delete: the selection becomes color 2, as one undo step.
@@ -445,7 +470,8 @@ final class CanvasView: NSView {
     // MARK: - Keyboard
 
     /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
-    /// Ctrl+C/X/V copy, cut and paste, Ctrl+S save, Ctrl+Shift+S save as.
+    /// Ctrl+C/X/V copy, cut and paste, Ctrl+Shift+X crop, Ctrl+S save,
+    /// Ctrl+Shift+S save as.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.control),
@@ -469,6 +495,9 @@ final class CanvasView: NSView {
             return true
         case "c" where !hasShift:
             copySelection()
+            return true
+        case "x" where hasShift:
+            crop()
             return true
         case "x" where !hasShift:
             cutSelection()

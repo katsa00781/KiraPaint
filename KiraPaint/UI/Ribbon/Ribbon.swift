@@ -10,11 +10,17 @@ import SwiftUI
 
 struct Ribbon: View {
     @Environment(DocumentState.self) private var document
+    /// The picture, for the Image group's commands; `nil` if it could not
+    /// be created.
+    let canvas: CanvasModel?
 
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             RibbonGroup(label: "Image") {
-                SelectButton()
+                HStack(alignment: .top, spacing: 4) {
+                    SelectButton()
+                    ImageCommands(canvas: canvas)
+                }
             }
             RibbonGroup(label: "Tools") {
                 HStack(spacing: 2) {

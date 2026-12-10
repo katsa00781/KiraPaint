@@ -61,8 +61,8 @@ Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
 `point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right` / `.left` / `.up` / `.down` (one arrow button with a chevron menu: Right, Left, Up, Down arrow; the icon shows the last chosen one), `star` so far), then two small menu buttons labelled "Outline" and
 "Fill" (as in Paint; the menu marks the chosen option): Outline (No outline,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
-1200 pt so the whole ribbon (measured 1184 pt, 2026-12-10) stays in one
-row: the Outline/Fill menu buttons take their natural width (~92 pt),
+1240 pt so the whole ribbon (measured 1224 pt with the Image group's small
+buttons, 2026-12-10) stays in one row: the Outline/Fill menu buttons take their natural width (~92 pt),
 tool buttons are 2 pt apart,
 groups 6 pt apart. Measure the ribbon (`NSHostingView.fittingSize`) when
 adding ribbon controls and raise the minimum if needed.
@@ -73,8 +73,10 @@ with a small chevron menu next to it: Rectangular selection, Free-form
 selection (checkmark on the current one; choosing one also selects the
 tool). A selection is shown with the same dashed frame as a text box (a
 free-form selection shows its dashed path while dragging, then its
-bounding box); the cursor is an open hand over it. The crop, resize, rotate
-and flip buttons are added with their units.
+bounding box); the cursor is an open hand over it. Right of the Select
+button a column of small 20 pt command buttons (icon only, title in the
+tooltip), as in Windows 11 Paint: Crop (`crop`, greyed out without a
+selection), then Resize and skew and Rotate ▾ (added with their units).
 
 Text: the Text tool button (`textformat`, title "Text") sits in the Tools
 group after the color picker. While the Text tool is selected, a Text bar
