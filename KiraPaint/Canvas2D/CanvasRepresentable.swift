@@ -15,10 +15,12 @@ struct CanvasRepresentable: NSViewRepresentable {
         CanvasView(document: document, model: model)
     }
 
-    /// Called when the model's size changes (resize handles, undo, redo) or
-    /// another tool is chosen (reading `document.tool` here observes it).
+    /// Called when the model's size changes (resize handles, undo, redo),
+    /// another tool is chosen (reading `document.tool` here observes it), or
+    /// the colors or text style change while a text box is open.
     func updateNSView(_ nsView: CanvasView, context: Context) {
         nsView.toolSelectionChanged(to: document.tool)
+        nsView.documentChanged()
         nsView.needsDisplay = true
     }
 }

@@ -16,6 +16,7 @@ struct DocumentStateTests {
         #expect(state.brushSize == 1)
         #expect(state.shapeOutline == .solid)
         #expect(state.shapeFill == .none)
+        #expect(state.textStyle == .standard)
         #expect(state.mode == .twoD)
         #expect(!state.isDirty)
         #expect(state.fileURL == nil)
@@ -24,5 +25,11 @@ struct DocumentStateTests {
     @Test func defaultBrushSizeIsOneOfTheOfferedSizes() {
         #expect(SizePicker.sizes.contains(DocumentState().brushSize))
         #expect(SizePicker.sizes == SizePicker.sizes.sorted())
+    }
+
+    @Test func defaultTextSizeIsOneOfTheOfferedSizes() {
+        #expect(TextStyle.pointSizes.contains(TextStyle.standard.pointSize))
+        #expect(TextStyle.pointSizes == TextStyle.pointSizes.sorted())
+        #expect(TextStyle(fontFamily: "Arial", pointSize: 12).pixelSize == 16)
     }
 }

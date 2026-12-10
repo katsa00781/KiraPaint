@@ -62,6 +62,8 @@ change.
 
 - Phase 1, unit 12a (engine): `Bitmap.drawWithContext(in:_:)` (Core Graphics drawing limited to a recorded area) and `Canvas2D/Engine/Bitmap+Text.swift` — `drawText(_:at:font:color:)` (lines of smoothed Core Text, transparent background, returns the changed rectangle, `nil` for empty/space-only text) and `textLineHeight(for:)`. Text behaviour (simple version, owner answers 2026-12-10) written into `project-overview.md` first. `TextDrawingTests` (6). 130/130 tests pass.
 
+- Phase 1, unit 12b (state + canvas): `State/TextStyle.swift` (font family + point size, Paint's size list 8–72, 1 pt = 4/3 px, default Arial 12), `DocumentState.textStyle`, `ToolKind.text`; `Canvas2D/Tools/TextTool` (click = 200 px box moved inside the canvas, drag = dragged box, at least one line high; `finish` draws the lines in the button color); `Tool.finishesOnNextPress` (default `false`); `Canvas2D/TextBoxField` (TextKit 1 `NSTextView` with clear letters: input, accents, cursor, wrapping, Esc; the visible text is the engine preview on the overlay); `CanvasView` shows the field for an open box, draws its dashed frame, a press outside / tool change / Esc / save draws the text as one undo step, Ctrl+Z throws it away, palette and text style changes apply live (`documentChanged`, called from `updateNSView`). `TextToolTests` (6) + 1 `DocumentStateTests`. No ribbon button yet (12c). App builds without warnings, 137/137 tests pass.
+
 ## In Progress
 
 - Unit 11 (shapes): all sub-units done (11a, 11b confirmed; 11c, 11d awaiting the owner's manual check).

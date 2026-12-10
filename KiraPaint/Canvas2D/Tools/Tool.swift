@@ -45,6 +45,9 @@ protocol Tool {
     var isComplete: Bool { get }
     /// Draws an unfinished multi-stroke shape into the picture as it is now.
     mutating func finish(context: ToolContext)
+    /// `true` when the next press after an unfinished stroke only finishes
+    /// the tool instead of continuing it (the text box).
+    var finishesOnNextPress: Bool { get }
 }
 
 extension Tool {
@@ -52,4 +55,5 @@ extension Tool {
     func drawPreview(on overlay: Bitmap, context: ToolContext) {}
     var isComplete: Bool { true }
     mutating func finish(context: ToolContext) {}
+    var finishesOnNextPress: Bool { false }
 }

@@ -14,6 +14,8 @@ enum ToolKind: Equatable, Sendable {
     case shape(ShapeKind)
     /// Paint's curve; in the Shapes group, but drawn in three strokes.
     case curve
+    /// Paint's text box.
+    case text
 }
 
 /// Whether the 2D canvas or the 3D scene is shown. Switching never discards

@@ -18,6 +18,8 @@ final class DocumentState {
     /// outline and no fill.
     var shapeOutline: ShapeOutline = .solid
     var shapeFill: ShapeFill = .none
+    /// Font and size of the Text tool.
+    var textStyle: TextStyle = .standard
     var mode: EditorMode = .twoD
     /// `true` when the picture has changes that are not saved yet.
     var isDirty = false

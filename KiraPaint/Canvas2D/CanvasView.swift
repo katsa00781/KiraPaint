@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import SwiftUI
 
 final class CanvasView: NSView {
     private let document: DocumentState
@@ -30,6 +31,8 @@ final class CanvasView: NSView {
     private var overlay: Bitmap?
     /// The overlay area drawn by the last preview, cleared before the next one.
     private var previewRect: PixelRect?
+    /// The typing field of an open text box; `nil` otherwise.
+    private var textField: TextBoxField?
 
     init(document: DocumentState, model: CanvasModel) {
         self.document = document
@@ -66,6 +69,24 @@ final class CanvasView: NSView {
             context.draw(preview, in: bounds)
         }
         context.restoreGState()
+        drawTextBoxFrame()
+    }
+
+    /// The dashed frame of a text box being dragged or typed into.
+    private func drawTextBoxFrame() {
+        let frame: NSRect
+        if let textField {
+            frame = textField.frame
+        } else if let box = (previewTool as? TextTool)?.currentBox(canvasWidth: bitmap.width) {
+            frame = NSRect(x: box.x, y: box.y, width: box.width, height: box.height)
+        } else {
+            return
+        }
+        let path = NSBezierPath(rect: frame.insetBy(dx: -1.5, dy: -1.5))
+        path.lineWidth = 1
+        path.setLineDash([4, 2], count: 2, phase: 0)
+        NSColor(Theme.textMuted).setStroke()
+        path.stroke()
     }
 
     /// Redraws the preview of the active (or pending) tool on the overlay.
@@ -112,6 +133,11 @@ final class CanvasView: NSView {
         guard activeTool == nil else { return }
         window?.makeFirstResponder(self)
         toolSelectionChanged(to: document.tool)
+        // A press outside an open text box only ends the box.
+        if pendingTool?.finishesOnNextPress == true {
+            finishPendingTool()
+            return
+        }
 
         // An unfinished curve continues with its first button's color.
         var tool: any Tool
@@ -158,6 +184,7 @@ final class CanvasView: NSView {
             pendingTool = tool
             updatePreview()
         }
+        syncTextField()
         needsDisplay = true
     }
 
@@ -177,8 +204,9 @@ final class CanvasView: NSView {
         finishPendingTool()
     }
 
-    /// Draws the unfinished curve as it is now, as one undo step.
+    /// Draws the unfinished curve (or text box) as it is now, as one undo step.
     private func finishPendingTool() {
+        updateTextLines()
         guard var tool = pendingTool else { return }
         pendingTool = nil
         pendingKind = nil
@@ -186,6 +214,7 @@ final class CanvasView: NSView {
         tool.finish(context: toolContext)
         commitChange()
         clearPreview()
+        syncTextField()
         needsDisplay = true
     }
 
@@ -194,7 +223,66 @@ final class CanvasView: NSView {
         pendingTool = nil
         pendingKind = nil
         clearPreview()
+        syncTextField()
         needsDisplay = true
+    }
+
+    // MARK: - Text box
+
+    /// Shows the typing field while a placed text box is open and removes it
+    /// afterwards.
+    private func syncTextField() {
+        guard let tool = pendingTool as? TextTool, let box = tool.box else {
+            if let textField {
+                window?.makeFirstResponder(self)
+                textField.removeFromSuperview()
+                self.textField = nil
+            }
+            return
+        }
+        guard textField == nil else { return }
+        let field = TextBoxField(box: box)
+        field.onChange = { [weak self] in self?.textChanged() }
+        field.onEscape = { [weak self] in self?.finishPendingTool() }
+        addSubview(field)
+        textField = field
+        documentChanged()
+        window?.makeFirstResponder(field)
+    }
+
+    /// Called when colors or the text style may have changed: an open text
+    /// box takes the new font, size and color.
+    func documentChanged() {
+        let style = document.textStyle
+        _ = document.colors   // observed, so a palette click recolors the text
+        guard var tool = pendingTool as? TextTool, let textField else { return }
+        tool.style = style
+        pendingTool = tool
+        textField.apply(font: tool.font as NSFont, lineHeight: tool.lineHeight, cursorColor: nsColor(of: toolContext.color))
+        textChanged()
+    }
+
+    /// Redraws the text preview after typing.
+    private func textChanged() {
+        updateTextLines()
+        updatePreview()
+        needsDisplay = true
+    }
+
+    /// Copies the wrapped lines of the typing field into the text tool.
+    private func updateTextLines() {
+        guard var tool = pendingTool as? TextTool, let textField else { return }
+        tool.lines = textField.displayedLines
+        pendingTool = tool
+    }
+
+    private func nsColor(of color: PixelColor) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat(color.r) / 255,
+            green: CGFloat(color.g) / 255,
+            blue: CGFloat(color.b) / 255,
+            alpha: 1
+        )
     }
 
     /// Enter and Esc finish an unfinished curve.
@@ -235,6 +323,7 @@ final class CanvasView: NSView {
         case .colorPicker: ColorPickerTool()
         case .shape(let shape): ShapeTool(kind: shape, outline: document.shapeOutline, fill: document.shapeFill)
         case .curve: CurveTool()
+        case .text: TextTool(style: document.textStyle)
         }
     }
 
