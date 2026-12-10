@@ -18,6 +18,8 @@ final class DocumentState {
     /// outline and no fill.
     var shapeOutline: ShapeOutline = .solid
     var shapeFill: ShapeFill = .none
+    /// The arrow the Shapes group's arrow button draws (and shows).
+    var arrowDirection: ArrowDirection = .right
     /// Font and size of the Text tool.
     var textStyle: TextStyle = .standard
     /// Rectangular or free-form, chosen in the Select button's menu.

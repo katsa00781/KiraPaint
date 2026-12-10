@@ -76,7 +76,7 @@ struct Ribbon: View {
                         shapeButton(.rectangle, title: "Rectangle", systemImage: "rectangle")
                         shapeButton(.ellipse, title: "Oval", systemImage: "oval")
                         shapeButton(.triangle, title: "Triangle", systemImage: "triangle")
-                        shapeButton(.arrow(.right), title: "Right arrow", systemImage: "arrowshape.right")
+                        ArrowButton()
                         shapeButton(.star, title: "Five-point star", systemImage: "star")
                     }
                     ShapeOptions()

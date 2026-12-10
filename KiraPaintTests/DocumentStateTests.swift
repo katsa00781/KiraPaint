@@ -16,6 +16,7 @@ struct DocumentStateTests {
         #expect(state.brushSize == 1)
         #expect(state.shapeOutline == .solid)
         #expect(state.shapeFill == .none)
+        #expect(state.arrowDirection == .right)
         #expect(state.textStyle == .standard)
         #expect(state.selectionShape == .rectangle)
         #expect(state.mode == .twoD)
