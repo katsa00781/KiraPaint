@@ -63,8 +63,8 @@ struct ShapeTool: Tool {
             bitmap.drawEllipse(in: box, outline: outlineColor, fill: fillColor, thickness: context.brushSize)
         case .triangle:
             drawPolygon(.triangle, on: bitmap, outline: outlineColor, fill: fillColor, context: context)
-        case .arrow:
-            drawPolygon(.rightArrow, on: bitmap, outline: outlineColor, fill: fillColor, context: context)
+        case .arrow(let direction):
+            drawPolygon(.arrow(direction), on: bitmap, outline: outlineColor, fill: fillColor, context: context)
         case .star:
             drawPolygon(.star, on: bitmap, outline: outlineColor, fill: fillColor, context: context)
         }

@@ -112,14 +112,14 @@ struct ShapeToolTests {
 
     @Test func rightDragArrowSwapsColors() throws {
         let context = try makeContext(usesColor2: true)
-        var tool = ShapeTool(kind: .arrow, outline: .solid, fill: .solid)
+        var tool = ShapeTool(kind: .arrow(.right), outline: .solid, fill: .solid)
         drag(&tool, from: PixelPoint(x: 0, y: 0), to: PixelPoint(x: 28, y: 20), context: context)
         #expect(context.bitmap.pixel(x: 28, y: 10) == blue)     // arrow tip: outline color 2
         #expect(context.bitmap.pixel(x: 7, y: 10) == red)       // shaft: fill color 1
         #expect(context.bitmap.pixel(x: 7, y: 2) == .white)     // above the shaft
     }
 
-    @Test(arguments: [ShapeKind.triangle, .arrow, .star])
+    @Test(arguments: [ShapeKind.triangle, .arrow(.right), .arrow(.left), .arrow(.up), .arrow(.down), .star])
     func thickPolygonOutlineStaysInsideTheBox(kind: ShapeKind) throws {
         let context = try makeContext(size: 8)
         var tool = ShapeTool(kind: kind, outline: .solid, fill: .none)

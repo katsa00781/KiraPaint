@@ -82,8 +82,16 @@ needs no account, and is distributed only to the family's own Macs.
   the head is the right half of the box, the shaft is the middle half of
   the box height. Star: a five-pointed star, one point straight up,
   stretched to the box. Thick outlines are drawn with round ends, kept
-  inside the box. Paint's other variants (right triangle, left/up/down
-  arrows, 4- and 6-pointed stars, polygon, hexagon, ...) can follow later.
+  inside the box. Paint's other variants (right triangle, 4- and 6-pointed
+  stars, polygon, hexagon, ...) can follow later.
+- Left, up and down arrows (owner decision 2026-12-10): the same arrow as
+  the right arrow, mirrored or turned, filling the dragged box the same way:
+  the left arrow has its head in the left half; the up arrow has its head
+  in the top half and its shaft in the middle half of the box width; the
+  down arrow is the up arrow upside down. Colors, Outline/Fill, Shift and
+  undo work as for the other shapes. To keep the ribbon within 1200 pt the
+  four arrows share one button with a small menu (like the Select button)
+  instead of four buttons; the button shows the last chosen arrow.
 - Curve (Paint's three-step curve, 2026-12-07, details provisional):
   1. Drag a straight line from the start to the end point.
   2. Press and drag anywhere: the curve bends towards the mouse; releasing

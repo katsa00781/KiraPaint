@@ -11,7 +11,7 @@ nonisolated enum ShapeKind: Equatable, Sendable {
     case rectangle
     case ellipse
     case triangle
-    case arrow
+    case arrow(ArrowDirection)
     case star
 }
 

@@ -58,7 +58,7 @@ The pixel value appears only in the tooltip and for VoiceOver. No slider
 (a slider is Paint 3D behaviour, not Paint's).
 
 Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
-`point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right`, `star` so far), then two small menu buttons labelled "Outline" and
+`point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right` / `.left` / `.up` / `.down` (one arrow button with a chevron menu: Right, Left, Up, Down arrow; the icon shows the last chosen one), `star` so far), then two small menu buttons labelled "Outline" and
 "Fill" (as in Paint; the menu marks the chosen option): Outline (No outline,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
 1200 pt so the whole ribbon (measured 1184 pt, 2026-12-10) stays in one

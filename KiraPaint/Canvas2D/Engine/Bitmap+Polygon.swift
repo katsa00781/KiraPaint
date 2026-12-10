@@ -64,15 +64,24 @@ nonisolated extension Bitmap {
     }
 }
 
+/// The way an arrow points.
+nonisolated enum ArrowDirection: Equatable, Sendable, CaseIterable {
+    case right
+    case left
+    case up
+    case down
+}
+
 /// The vertices of Paint's polygon shapes fitted into a box. The box
 /// corners are pixel positions: left/top = `box.x`/`box.y`, right/bottom =
 /// `box.maxX - 1`/`box.maxY - 1`.
 nonisolated enum PolygonShape: Equatable, Sendable {
     /// Apex at the top middle, base along the bottom edge.
     case triangle
-    /// Paint's right arrow: head in the right half, shaft in the middle half
-    /// of the height.
-    case rightArrow
+    /// Paint's arrows. The right arrow has its head in the right half and its
+    /// shaft in the middle half of the height; the others are the same arrow
+    /// mirrored or turned to fill the box.
+    case arrow(ArrowDirection)
     /// A five-pointed star with one point straight up.
     case star
 
@@ -88,20 +97,28 @@ nonisolated enum PolygonShape: Equatable, Sendable {
                 PixelPoint(x: right, y: bottom),
                 PixelPoint(x: left, y: bottom),
             ]
-        case .rightArrow:
-            let headStart = left + (right - left) / 2
-            let middle = (top + bottom) / 2
-            let shaftTop = top + (bottom - top) / 4
-            let shaftBottom = bottom - (bottom - top) / 4
-            return [
-                PixelPoint(x: left, y: shaftTop),
-                PixelPoint(x: headStart, y: shaftTop),
-                PixelPoint(x: headStart, y: top),
-                PixelPoint(x: right, y: middle),
-                PixelPoint(x: headStart, y: bottom),
-                PixelPoint(x: headStart, y: shaftBottom),
-                PixelPoint(x: left, y: shaftBottom),
+        case .arrow(let direction):
+            // The right arrow as (along, across) offsets: `along` runs from
+            // the tail to the tip, `across` over the arrow's width.
+            let horizontal = direction == .right || direction == .left
+            let length = horizontal ? right - left : bottom - top
+            let breadth = horizontal ? bottom - top : right - left
+            let headStart = length / 2
+            let middle = breadth / 2
+            let shaftNear = breadth / 4
+            let shaftFar = breadth - breadth / 4
+            let outline = [
+                (0, shaftNear), (headStart, shaftNear), (headStart, 0), (length, middle),
+                (headStart, breadth), (headStart, shaftFar), (0, shaftFar),
             ]
+            return outline.map { along, across in
+                switch direction {
+                case .right: PixelPoint(x: left + along, y: top + across)
+                case .left: PixelPoint(x: right - along, y: top + across)
+                case .up: PixelPoint(x: left + across, y: bottom - along)
+                case .down: PixelPoint(x: left + across, y: top + along)
+                }
+            }
         case .star:
             // A regular star (inner radius 0.382 of the outer), then
             // stretched so its outer points touch all four box edges.

@@ -58,7 +58,7 @@ struct PolygonDrawingTests {
         #expect(bitmap.endChange() == nil)
     }
 
-    @Test(arguments: [PolygonShape.triangle, .rightArrow, .star])
+    @Test(arguments: [PolygonShape.triangle, .arrow(.right), .arrow(.left), .arrow(.up), .arrow(.down), .star])
     func onePixelOutlineIsClosedForTheFillBucket(shape: PolygonShape) throws {
         let bitmap = try #require(Bitmap(width: 60, height: 60))
         let box = PixelRect(x: 5, y: 5, width: 50, height: 41)
@@ -93,7 +93,7 @@ struct PolygonDrawingTests {
 
     @Test func shapesTouchAllFourBoxEdges() {
         let box = PixelRect(x: 3, y: 7, width: 41, height: 30)
-        for shape in [PolygonShape.triangle, .rightArrow, .star] {
+        for shape in [PolygonShape.triangle, .arrow(.right), .arrow(.left), .arrow(.up), .arrow(.down), .star] {
             let vertices = shape.vertices(in: box)
             #expect(vertices.map(\.x).min() == box.x)
             #expect(vertices.map(\.x).max() == box.maxX - 1)
@@ -109,11 +109,32 @@ struct PolygonDrawingTests {
     }
 
     @Test func arrowHeadIsTheRightHalfAndShaftTheMiddleHalf() {
-        let vertices = PolygonShape.rightArrow.vertices(in: PixelRect(x: 0, y: 0, width: 41, height: 21))
+        let vertices = PolygonShape.arrow(.right).vertices(in: PixelRect(x: 0, y: 0, width: 41, height: 21))
         #expect(vertices == [
             PixelPoint(x: 0, y: 5), PixelPoint(x: 20, y: 5), PixelPoint(x: 20, y: 0),
             PixelPoint(x: 40, y: 10),
             PixelPoint(x: 20, y: 20), PixelPoint(x: 20, y: 15), PixelPoint(x: 0, y: 15),
+        ])
+    }
+
+    @Test func otherArrowsAreTheRightArrowMirroredOrTurned() {
+        let wide = PixelRect(x: 0, y: 0, width: 41, height: 21)
+        #expect(PolygonShape.arrow(.left).vertices(in: wide) == [
+            PixelPoint(x: 40, y: 5), PixelPoint(x: 20, y: 5), PixelPoint(x: 20, y: 0),
+            PixelPoint(x: 0, y: 10),
+            PixelPoint(x: 20, y: 20), PixelPoint(x: 20, y: 15), PixelPoint(x: 40, y: 15),
+        ])
+        // Up: head in the top half, shaft in the middle half of the width.
+        let tall = PixelRect(x: 0, y: 0, width: 21, height: 41)
+        #expect(PolygonShape.arrow(.up).vertices(in: tall) == [
+            PixelPoint(x: 5, y: 40), PixelPoint(x: 5, y: 20), PixelPoint(x: 0, y: 20),
+            PixelPoint(x: 10, y: 0),
+            PixelPoint(x: 20, y: 20), PixelPoint(x: 15, y: 20), PixelPoint(x: 15, y: 40),
+        ])
+        #expect(PolygonShape.arrow(.down).vertices(in: tall) == [
+            PixelPoint(x: 5, y: 0), PixelPoint(x: 5, y: 20), PixelPoint(x: 0, y: 20),
+            PixelPoint(x: 10, y: 40),
+            PixelPoint(x: 20, y: 20), PixelPoint(x: 15, y: 20), PixelPoint(x: 15, y: 0),
         ])
     }
 }
