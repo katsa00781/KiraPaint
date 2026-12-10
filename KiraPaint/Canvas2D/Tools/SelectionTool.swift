@@ -76,8 +76,8 @@ struct SelectionTool: Tool {
 
     func dashedFrame(canvasWidth: Int) -> PixelRect? { currentRect }
 
-    /// The free-form path while it is dragged.
-    var dashedPath: [PixelPoint] { area == nil ? path : [] }
+    /// The free-form path while it is dragged; a rectangle shows a frame.
+    var dashedPath: [PixelPoint] { shape == .freeForm && area == nil ? path : [] }
 
     /// A press outside the selection places it; a press inside moves it.
     func finishesOnPress(at point: PixelPoint) -> Bool {

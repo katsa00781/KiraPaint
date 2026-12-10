@@ -79,6 +79,7 @@ change.
 ## In Progress
 
 - Unit 13 (selection): all sub-units done (13a–13d), awaiting the owner's manual check.
+- 2026-12-10 fix: owner reported "cannot select, no visible function". Cause found: during a rectangular drag the tool also returned its one-point free-form path, so the canvas drew that instead of the dashed rectangle — nothing was visible until release. `dashedPath` is now only for free-form; new test (169/169 pass). App relaunched from Xcode for the owner to retry; waiting for their answer whether the Select button is visible and selecting now works.
 - Ribbon fix (owner decision 2026-12-10): Outline/Fill menus 160 → 110 pt, button spacing 4 → 2 pt, group spacing 8 → 6 pt; ribbon now measures 1186 pt, minimum window width 1000 → 1200 pt. `ui-context.md` updated. The menus at 110 pt cut off their value ("Sol…"), so they became Paint-style "Outline ▾" / "Fill ▾" menu buttons with a checkmark on the chosen option. Checked in the preview, 151/151 tests pass.
 
 ## Next Up

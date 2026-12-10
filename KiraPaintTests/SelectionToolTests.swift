@@ -38,6 +38,15 @@ struct SelectionToolTests {
         #expect(!tool.hasMoved)
     }
 
+    @Test func rectangleDragShowsADashedFrameNotAPath() throws {
+        let context = try makeContext()
+        var tool = SelectionTool()
+        tool.mouseDown(at: PixelPoint(x: 2, y: 2), context: context)
+        tool.mouseDragged(to: PixelPoint(x: 8, y: 6), context: context)
+        #expect(tool.dashedPath.isEmpty)
+        #expect(tool.dashedFrame(canvasWidth: 20) == PixelRect(x: 2, y: 2, width: 7, height: 5))
+    }
+
     @Test func clickWithoutDragSelectsNothing() throws {
         let context = try makeContext()
         var tool = SelectionTool()
