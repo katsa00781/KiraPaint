@@ -2,9 +2,10 @@
 //  SelectionTool.swift
 //  KiraPaint
 //
-//  Paint's rectangular selection: drag to select, drag inside to move.
-//  The picture changes only when the selection is placed (`finish`) or
-//  deleted; until then the move is shown on the preview overlay.
+//  Paint's rectangular selection: drag to select, drag inside to move; a
+//  pasted picture is a selection too. The picture changes only when the
+//  selection is placed (`finish`) or deleted; until then the move is shown
+//  on the preview overlay.
 //
 
 struct SelectionTool: Tool {
@@ -18,6 +19,8 @@ struct SelectionTool: Tool {
     private var position: PixelPoint?
     /// Offset from `position` to the mouse during a move.
     private var grab: PixelPoint?
+    /// `true` for a pasted picture: it leaves no hole behind.
+    private var isPasted = false
     private(set) var isComplete = false
 
     /// A tool that starts with nothing selected.
@@ -28,10 +31,24 @@ struct SelectionTool: Tool {
         area = rect
     }
 
+    /// A pasted picture, floating with its top-left corner at `origin`.
+    init(pasting block: PixelBlock, at origin: PixelPoint) {
+        area = PixelRect(x: origin.x, y: origin.y, width: block.width, height: block.height)
+        content = block
+        position = origin
+        isPasted = true
+    }
+
     var usesPreview: Bool { true }
 
-    /// `true` once the content was lifted to be moved.
+    /// `true` once the content was lifted to be moved, and for a paste.
     var hasMoved: Bool { content != nil }
+
+    /// The selected pixels, e.g. for the clipboard: the moved or pasted
+    /// content, or else the selected area of `bitmap`.
+    func selectedPixels(in bitmap: Bitmap) -> PixelBlock? {
+        content ?? area.flatMap { bitmap.copyBlock($0) }
+    }
 
     /// The selection as it is shown now: the moved content, the selected
     /// area, or the rectangle being dragged.
@@ -91,28 +108,33 @@ struct SelectionTool: Tool {
     }
 
     /// Places the moved content: its old place gets color 2 (the background).
+    /// A paste is always placed, a selection only if it was moved.
     mutating func finish(context: ToolContext) {
         guard !isComplete else { return }
         isComplete = true
         guard let area, let content, let position,
-              position != PixelPoint(x: area.x, y: area.y)
+              isPasted || position != PixelPoint(x: area.x, y: area.y)
         else { return }
-        context.bitmap.fill(rect: area, color: context.colors.color2)
+        if !isPasted {
+            context.bitmap.fill(rect: area, color: context.colors.color2)
+        }
         context.bitmap.draw(content, at: position)
     }
 
     /// Paint's Delete: the selected area becomes color 2 and the selection
-    /// (also a moved one) is gone.
+    /// (also a moved one) is gone; a paste is simply thrown away.
     mutating func deleteContents(context: ToolContext) {
         guard !isComplete else { return }
         isComplete = true
-        guard let area else { return }
+        guard let area, !isPasted else { return }
         context.bitmap.fill(rect: area, color: context.colors.color2)
     }
 
     func drawPreview(on overlay: Bitmap, context: ToolContext) {
         guard let area, let content, let position else { return }
-        overlay.fill(rect: area, color: context.colors.color2)
+        if !isPasted {
+            overlay.fill(rect: area, color: context.colors.color2)
+        }
         overlay.draw(content, at: position)
     }
 

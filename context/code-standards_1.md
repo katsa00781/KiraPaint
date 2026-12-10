@@ -17,7 +17,7 @@
 
 ## SwiftUI + AppKit
 
-- SwiftUI for all chrome; AppKit only for `CanvasView` (via `NSViewRepresentable`), open/save panels, and the small `ClickCatcher` view in `UI/Ribbon/` that reports left, right and Ctrl+click on ribbon swatches (SwiftUI cannot detect right clicks)
+- SwiftUI for all chrome; AppKit only for `CanvasView` (via `NSViewRepresentable`), open/save panels, `TextBoxField` (an `NSTextView` used only for typing into a text box on the canvas), `NSFontManager` for the Text bar's font list, `NSPasteboard` in `IO/Clipboard`, and the small `ClickCatcher` view in `UI/Ribbon/` that reports left, right and Ctrl+click on ribbon swatches (SwiftUI cannot detect right clicks)
 - State lives in `DocumentState` (`@Observable`), injected with `.environment`; views do not own document state
 - Keyboard shortcuts are declared once in `App/AppCommands.swift`; Ctrl variants are handled in `CanvasView.performKeyEquivalent`
 - RealityKit content is built in `SceneModel`; `Scene3DView` only displays it and forwards gestures
@@ -48,5 +48,5 @@
 - `UI/` — SwiftUI views (`Ribbon/`, `StatusBar`, `ModeSwitch`, `Dialogs/`, `Theme.swift`)
 - `Canvas2D/` — `CanvasView`, `Tools/`, `Engine/`
 - `Scene3D/` — RealityKit view, scene model, gizmos, materials
-- `IO/` — image file read/write, autosave
+- `IO/` — image file read/write, clipboard, autosave
 - `Tests/` — Swift Testing tests for `Engine/` and `IO/`

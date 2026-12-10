@@ -24,7 +24,7 @@
 - `Canvas2D/Tools/` — one struct per tool conforming to the `Tool` protocol (`mouseDown`, `mouseDragged`, `mouseUp`, `drawPreview`)
 - `Canvas2D/Engine/` — `Bitmap` (pixel buffer + CGContext), `FloodFill`, `UndoStack`; no AppKit/SwiftUI imports
 - `Scene3D/` — `Scene3DView` (RealityView), `SceneModel`, gizmo/transform handling, materials
-- `IO/` — `ImageFile` (ImageIO read/write), autosave
+- `IO/` — `ImageFile` (ImageIO read/write), `Clipboard` (pictures to and from the Mac clipboard via `NSPasteboard`), autosave
 - `Tests/` — unit tests for `Engine/` and `IO/`
 
 ## Storage Model

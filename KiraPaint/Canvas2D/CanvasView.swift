@@ -259,6 +259,53 @@ final class CanvasView: NSView {
         pendingToolChanged()
     }
 
+    /// Ctrl+C: copies the selection to the Mac clipboard (inside a text box:
+    /// its selected text). Returns `true` if a picture was copied.
+    @discardableResult
+    private func copySelection() -> Bool {
+        if let textField {
+            textField.copy(nil)
+            return false
+        }
+        guard activeTool == nil,
+              let block = (pendingTool as? SelectionTool)?.selectedPixels(in: bitmap)
+        else { return false }
+        return Clipboard.copy(block)
+    }
+
+    /// Ctrl+X: copies the selection, then fills it with color 2.
+    private func cutSelection() {
+        if let textField {
+            textField.cut(nil)
+        } else if copySelection() {
+            deleteSelection()
+        }
+    }
+
+    /// Ctrl+V: the clipboard picture becomes a selection at the top-left
+    /// corner. A bigger picture first makes the canvas grow (its own undo
+    /// step).
+    private func paste() {
+        guard activeTool == nil else { return }
+        if let textField {
+            textField.paste(nil)
+            return
+        }
+        guard let block = Clipboard.pastedBlock() else {
+            NSSound.beep()
+            return
+        }
+        finishPendingTool()
+        if model.resize(width: max(bitmap.width, block.width), height: max(bitmap.height, block.height)) {
+            document.isDirty = true
+        }
+        document.tool = .select
+        pendingKind = .select
+        pendingTool = SelectionTool(pasting: block, at: PixelPoint(x: 0, y: 0))
+        updatePreview()
+        pendingToolChanged()
+    }
+
     /// Delete: the selection becomes color 2, as one undo step.
     private func deleteSelection() {
         guard activeTool == nil, var selection = pendingTool as? SelectionTool else { return }
@@ -384,7 +431,7 @@ final class CanvasView: NSView {
     // MARK: - Keyboard
 
     /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
-    /// Ctrl+S save, Ctrl+Shift+S save as.
+    /// Ctrl+C/X/V copy, cut and paste, Ctrl+S save, Ctrl+Shift+S save as.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.control),
@@ -405,6 +452,15 @@ final class CanvasView: NSView {
             return true
         case "a" where !hasShift:
             selectAll()
+            return true
+        case "c" where !hasShift:
+            copySelection()
+            return true
+        case "x" where !hasShift:
+            cutSelection()
+            return true
+        case "v" where !hasShift:
+            paste()
             return true
         case "z" where !hasShift: return applyHistory { model.undo() }
         case "y" where !hasShift: return applyHistory { model.redo() }
