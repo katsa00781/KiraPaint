@@ -33,6 +33,10 @@ final class CanvasView: NSView {
     private var previewRect: PixelRect?
     /// The typing field of an open text box; `nil` otherwise.
     private var textField: TextBoxField?
+    /// Watches Ctrl+scroll and trackpad pinches in this window (zoom).
+    private var zoomMonitor: Any?
+    /// Ctrl+scroll of a trackpad arrives in small steps; they add up here.
+    private var zoomScrollAmount: CGFloat = 0
 
     init(document: DocumentState, model: CanvasModel) {
         self.document = document
@@ -54,6 +58,67 @@ final class CanvasView: NSView {
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+    // MARK: - Zoom
+    // The frame is the zoomed size (set by SwiftUI); the bounds always stay
+    // the picture size in pixels. So drawing, mouse positions, the text box
+    // and the frames all work in picture pixels at any zoom.
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        syncBoundsToPicture()
+    }
+
+    /// Keeps the bounds at the picture size, e.g. after undoing a resize.
+    func syncBoundsToPicture() {
+        let size = NSSize(width: bitmap.width, height: bitmap.height)
+        if bounds.size != size { setBoundsSize(size) }
+        needsDisplay = true
+    }
+
+    /// Screen points per picture pixel.
+    private var zoomScale: CGFloat {
+        bounds.width > 0 ? frame.width / bounds.width : 1
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let zoomMonitor {
+            NSEvent.removeMonitor(zoomMonitor)
+            self.zoomMonitor = nil
+        }
+        guard window != nil else { return }
+        // A monitor, so Ctrl+scroll and pinch also zoom over the grey
+        // workspace around the picture, as in Paint.
+        zoomMonitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .magnify]) { [weak self] event in
+            guard let self, event.window === self.window else { return event }
+            return self.handleZoomEvent(event) ? nil : event
+        }
+    }
+
+    /// Ctrl+scroll steps through the zoom levels; a pinch zooms smoothly.
+    /// Returns `true` if the event was used.
+    private func handleZoomEvent(_ event: NSEvent) -> Bool {
+        switch event.type {
+        case .magnify:
+            document.zoom = Zoom.clamped(document.zoom * (1 + event.magnification))
+            return true
+        case .scrollWheel where event.modifierFlags.contains(.control):
+            if event.phase == .began { zoomScrollAmount = 0 }
+            // A mouse wheel click is one step; a trackpad needs a longer swipe.
+            zoomScrollAmount += event.hasPreciseScrollingDeltas ? event.scrollingDeltaY / 30 : event.scrollingDeltaY
+            if zoomScrollAmount >= 1 {
+                document.zoom = Zoom.zoomedIn(from: document.zoom)
+                zoomScrollAmount = 0
+            } else if zoomScrollAmount <= -1 {
+                document.zoom = Zoom.zoomedOut(from: document.zoom)
+                zoomScrollAmount = 0
+            }
+            return true
+        default:
+            return false
+        }
+    }
+
     // MARK: - Drawing
 
     override func draw(_ dirtyRect: NSRect) {
@@ -63,11 +128,12 @@ final class CanvasView: NSView {
         context.saveGState()
         context.interpolationQuality = .none
         // The view is flipped, but CGContext.draw expects a bottom-left origin.
-        context.translateBy(x: 0, y: bounds.height)
+        let picture = CGRect(x: 0, y: 0, width: bitmap.width, height: bitmap.height)
+        context.translateBy(x: 0, y: picture.height)
         context.scaleBy(x: 1, y: -1)
-        context.draw(image, in: bounds)
+        context.draw(image, in: picture)
         if previewRect != nil, let preview = overlay?.makeImage() {
-            context.draw(preview, in: bounds)
+            context.draw(preview, in: picture)
         }
         context.restoreGState()
         drawDashedFrame()
@@ -94,12 +160,15 @@ final class CanvasView: NSView {
         } else {
             return
         }
-        strokeDashed(NSBezierPath(rect: frame.insetBy(dx: -1.5, dy: -1.5)))
+        let gap = 1.5 / zoomScale
+        strokeDashed(NSBezierPath(rect: frame.insetBy(dx: -gap, dy: -gap)))
     }
 
+    /// A dashed line one screen point wide at any zoom.
     private func strokeDashed(_ path: NSBezierPath) {
-        path.lineWidth = 1
-        path.setLineDash([4, 2], count: 2, phase: 0)
+        let scale = zoomScale
+        path.lineWidth = 1 / scale
+        path.setLineDash([4 / scale, 2 / scale], count: 2, phase: 0)
         NSColor(Theme.textMuted).setStroke()
         path.stroke()
     }
@@ -535,7 +604,7 @@ final class CanvasView: NSView {
 
     // MARK: - Keyboard
 
-    /// Windows Paint shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
+    /// Windows Paint shortcuts: Ctrl+PageUp/PageDown zoom, Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
     /// Ctrl+C/X/V copy, cut and paste, Ctrl+Shift+X crop, Ctrl+W resize and
     /// skew, Ctrl+S save, Ctrl+Shift+S save as.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -545,6 +614,14 @@ final class CanvasView: NSView {
               let key = event.charactersIgnoringModifiers?.lowercased()
         else { return super.performKeyEquivalent(with: event) }
         let hasShift = flags.contains(.shift)
+        // Ctrl+PageUp / Ctrl+PageDown zoom in and out, as in Paint.
+        let pageUp: UInt16 = 116, pageDown: UInt16 = 121
+        if event.keyCode == pageUp || event.keyCode == pageDown {
+            document.zoom = event.keyCode == pageUp
+                ? Zoom.zoomedIn(from: document.zoom)
+                : Zoom.zoomedOut(from: document.zoom)
+            return true
+        }
 
         switch key {
         case "z" where !hasShift && (pendingTool as? SelectionTool)?.hasMoved == false && activeTool == nil:

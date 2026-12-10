@@ -25,6 +25,12 @@ final class DocumentState {
     /// Rectangular or free-form, chosen in the Select button's menu.
     var selectionShape: SelectionShape = .rectangle
     var mode: EditorMode = .twoD
+    /// Zoom of the 2D canvas; 1 = 100 %. See `Zoom` for the levels.
+    var zoom: Double = 1
+    /// View menu switches.
+    var showsRulers = false
+    var showsGridlines = false
+    var showsStatusBar = true
     /// `true` when the picture has changes that are not saved yet.
     var isDirty = false
     /// The file the picture was last saved to; `nil` until the first save.

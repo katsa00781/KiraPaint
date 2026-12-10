@@ -21,6 +21,7 @@ struct CanvasRepresentable: NSViewRepresentable {
     func updateNSView(_ nsView: CanvasView, context: Context) {
         nsView.toolSelectionChanged(to: document.tool)
         nsView.documentChanged()
+        nsView.syncBoundsToPicture()
         nsView.needsDisplay = true
     }
 }

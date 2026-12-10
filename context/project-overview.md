@@ -210,6 +210,33 @@ needs no account, and is distributed only to the family's own Macs.
      old size and pixels.
 - Undo/redo, zoom (Ctrl+scroll), rulers, gridlines, status bar
   (cursor position, selection size, canvas size, zoom)
+- View behaviour (owner decisions 2026-12-10; details provisional until
+  compared with the school PC). Built in three steps: zoom and status bar,
+  then gridlines, then rulers.
+  1. Zoom levels 12.5 %, 25 %, 50 %, 100 %, 200 %, 300 %, 400 %, 500 %,
+     600 %, 700 %, 800 %; the picture starts at 100 %. Ctrl+scroll wheel up
+     zooms in one level, down zooms out (as in Paint); Ctrl+PageUp and
+     Ctrl+PageDown do the same. A pinch on the Mac trackpad zooms smoothly
+     between 12.5 % and 800 %. Zoomed pixels stay sharp squares (no
+     blurring). Every tool works in picture pixels at any zoom (a 1 px
+     pencil line is one picture pixel); the resize handles, text box and
+     selection frames follow the zoom. The scroll position is not moved to
+     keep the point under the mouse (provisional, simple version).
+  2. Status bar at the bottom of the window (as in Paint): the picture
+     pixel under the mouse ("x, y px", empty when the mouse is outside the
+     picture), the selection size ("w × h px", only with a selection), the
+     canvas size ("w × h px"), and on the right the zoom: a − button, a
+     slider over the levels, a + button and the percentage. Numbers use
+     the monospaced font.
+  3. Gridlines: thin grey lines between the pixels, shown only from 400 %
+     zoom up (provisional), switched on and off in the View menu (off at
+     start).
+  4. Rulers: a pixel ruler along the top and left edge of the workspace
+     that follows zoom and scrolling and marks the mouse position, switched
+     on and off in the View menu (off at start).
+  5. The View menu of the Mac menu bar has Zoom in, Zoom out, Actual size
+     (100 %), Rulers, Gridlines and Status bar (on at start); in unit 16
+     they also move into the Paint-like menu inside the window.
 - New, Open, Save, Save As (PNG, JPEG, BMP)
 - Save (Ctrl+S) writes to the current file, or asks for a name the first
   time; Save As (Ctrl+Shift+S) always asks. A failed save shows an alert and

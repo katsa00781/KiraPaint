@@ -4,7 +4,8 @@
 //
 //  The canvas with Paint's resize handles on its right edge, bottom edge and
 //  bottom-right corner. While a handle is dragged a dashed outline shows the
-//  new size; the canvas changes when the mouse button is released.
+//  new size; the canvas changes when the mouse button is released. Sizes on
+//  screen follow the zoom; the canvas size itself is in picture pixels.
 //
 
 import SwiftUI
@@ -13,7 +14,7 @@ struct CanvasArea: View {
     let model: CanvasModel
     @Environment(DocumentState.self) private var document
 
-    /// The size in pixels while a handle is being dragged.
+    /// The size in picture pixels while a handle is being dragged.
     @State private var previewSize: CGSize?
 
     private let handleSize: CGFloat = 8
@@ -34,8 +35,9 @@ struct CanvasArea: View {
     }
 
     var body: some View {
-        let width = CGFloat(model.width)
-        let height = CGFloat(model.height)
+        let zoom = document.zoom
+        let width = CGFloat(model.width) * zoom
+        let height = CGFloat(model.height) * zoom
 
         ZStack(alignment: .topLeading) {
             CanvasRepresentable(model: model)
@@ -44,7 +46,7 @@ struct CanvasArea: View {
             if let previewSize {
                 Rectangle()
                     .stroke(Theme.accent, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    .frame(width: previewSize.width, height: previewSize.height)
+                    .frame(width: previewSize.width * zoom, height: previewSize.height * zoom)
                     .allowsHitTesting(false)
             }
 
@@ -81,11 +83,13 @@ struct CanvasArea: View {
             .accessibilityLabel(kind.label)
     }
 
-    /// The canvas size after dragging `kind` by `dragged`, within the allowed range.
+    /// The canvas size after dragging `kind` by `dragged` screen points,
+    /// within the allowed range.
     private func targetSize(for kind: Handle, dragged: CGSize) -> CGSize {
         let limit = CGFloat(Bitmap.maxDimension)
-        let width = kind.changesWidth ? CGFloat(model.width) + dragged.width : CGFloat(model.width)
-        let height = kind.changesHeight ? CGFloat(model.height) + dragged.height : CGFloat(model.height)
+        let zoom = document.zoom
+        let width = kind.changesWidth ? CGFloat(model.width) + dragged.width / zoom : CGFloat(model.width)
+        let height = kind.changesHeight ? CGFloat(model.height) + dragged.height / zoom : CGFloat(model.height)
         return CGSize(
             width: min(max(width.rounded(), 1), limit),
             height: min(max(height.rounded(), 1), limit)

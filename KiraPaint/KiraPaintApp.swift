@@ -16,5 +16,8 @@ struct KiraPaintApp: App {
             ContentView()
                 .environment(document)
         }
+        .commands {
+            ViewCommands(document: document)
+        }
     }
 }
