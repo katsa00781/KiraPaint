@@ -50,6 +50,12 @@ question in `progress-tracker.md`). Each swatch shows its name as a tooltip.
 | 1 | Black `#000000`, Gray `#7F7F7F`, Dark red `#880015`, Red `#ED1C24`, Orange `#FF7F27`, Yellow `#FFF200`, Green `#22B14C`, Turquoise `#00A2E8`, Indigo `#3F48CC`, Purple `#A349A4` |
 | 2 | White `#FFFFFF`, Light gray `#C3C3C3`, Brown `#B97A57`, Rose `#FFAEC9`, Gold `#FFC90E`, Light yellow `#EFE4B0`, Lime `#B5E61D`, Light turquoise `#99D9EA`, Blue-gray `#7092BE`, Lavender `#C8BFE7` |
 
+Below the two palette rows a third row of 10 custom-color slots (empty
+slots: a blank box with the border colour and a dashed outline), and at the
+right end of the Colors group an "Edit colors" button (SF Symbol
+`paintpalette`, title under it like the color wells) that opens the Edit
+colors dialog (a centered sheet, `cornerRadius(10)` scale).
+
 Size picker (line thickness) works like Paint's Size button: the button shows
 a sample line of the current thickness, and clicking it opens a small menu of
 four sample lines of 1, 3, 5 and 8 px (provisional). The child sees the line,

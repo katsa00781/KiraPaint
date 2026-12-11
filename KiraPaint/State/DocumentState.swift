@@ -12,6 +12,8 @@ import Observation
 final class DocumentState {
     var tool: ToolKind = .pencil
     var colors: ColorPair = .standard
+    /// The palette's third row, filled by Edit colors.
+    var customColors = CustomColors()
     /// Brush/pencil size in pixels.
     var brushSize: Int = 1
     /// Outline and fill of the shape tools; Paint starts with a solid

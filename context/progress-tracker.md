@@ -76,6 +76,10 @@ change.
 - Phase 1, unit 13d-1 (engine): `PixelMask` in `PixelTypes.swift`, `Canvas2D/Engine/Bitmap+Mask.swift` — `freeFormMask(_:in:)` (outline + even-odd inside, made by drawing the closed path with `drawPolygon` on a transparent scratch bitmap), masked `fill(_:at:color:)` and `draw(_:at:mask:)`, `PixelBlock.keeping(_:outside:)`. `PixelMaskTests` (5). 164/164 tests pass.
 - Phase 1, unit 13d-2 (free-form selection): `State/SelectionShape.swift`, `DocumentState.selectionShape` (default rectangle); `SelectionTool(shape:)` — free-form drag collects the mouse path (shown dashed via the new `Tool.dashedPath`), release closes it, selects the bounding box with a `PixelMask`; hole, move, preview, Delete and copy (white outside the shape) use the mask; a path back to its start still selects. `UI/Ribbon/SelectButton` (Select button with `rectangle.dashed`/`lasso` icon and a chevron menu: Rectangular / Free-form selection). Outline/Fill buttons now take their natural width so the ribbon is 1184 pt (fits 1200). `ui-context.md` updated first. 4 new `SelectionToolTests` + 1 `DocumentStateTests` check. App builds without warnings, 168/168 tests pass. Not yet tried by hand.
 
+- Pushed Phase 0 + Phase 1 to GitHub (2026-12-11).
+- Palette unit (owner decision 2026-12-11): Paint's "Edit colors" dialog (hue/saturation field, brightness slider, RGB and hex fields) for color 1 (left click) or color 2 (right/Ctrl+click), and a third palette row of 10 custom colors. Behaviour written into `project-overview.md` and `ui-context.md`. Split: P1 state + color math, P2 dialog + ribbon.
+- Palette unit P1: `State/CustomColors` (10 slots, fill from the left, drop the oldest when full, no duplicates), `DocumentState.customColors`, `UI/Dialogs/ColorEditor` (HSB ↔ RGB, hex parse/format, greys keep their hue). `ColorEditorTests` (5) + `CustomColorsTests` (3). 218/218 tests pass.
+
 ## In Progress
 
 - Unit 13 (selection), the arrow unit and unit 14 (Image group): confirmed working by the owner (2026-12-10).

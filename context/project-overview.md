@@ -105,6 +105,23 @@ needs no account, and is distributed only to the family's own Macs.
   curve as it is (also one undo step). Ctrl+Z during an unfinished curve
   throws the curve away and undoes nothing else. A first click without
   dragging starts nothing.
+- Edit colors and custom colors (owner decision 2026-12-11, as Paint's
+  rainbow "Edit colors" button; details provisional):
+  1. An "Edit colors" button at the right end of the Colors group. A left
+     click edits color 1, a right click or Ctrl+click edits color 2
+     (invariant 5). It opens a dialog that starts with that color.
+  2. The dialog has a color field (hue from left to right, saturation
+     from top to bottom) and a brightness slider, a preview showing the
+     new color next to the old one, and Red / Green / Blue (0–255) and
+     Hex (#RRGGBB) fields that follow each other. OK sets the color,
+     Cancel changes nothing.
+  3. OK also puts the color into the next empty slot of a third palette
+     row of 10 custom colors (empty slots show as blank boxes); when all
+     ten are used, the oldest custom color is dropped and the others move
+     left. A color that is already a custom color is not added twice.
+     Custom colors work like the other swatches (left click = color 1,
+     right click / Ctrl+click = color 2); empty slots do nothing. They are
+     kept while the app runs (provisional; Paint also forgets them).
 - Text box with font and size on the ribbon
 - Text behaviour (owner decision 2026-12-10, simple version; details
   provisional until compared with the school PC):
