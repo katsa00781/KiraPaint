@@ -36,7 +36,7 @@ struct ContentView: View {
         .navigationTitle(document.windowTitle)
         .focusedSceneValue(\.canvas, canvas)
         // Wide enough for the whole ribbon in one row, as in Paint.
-        .frame(minWidth: 1240, minHeight: 300)
+        .frame(minWidth: 1320, minHeight: 300)
         // The app is light only (ui-context.md), also when the Mac uses dark mode.
         .preferredColorScheme(.light)
     }

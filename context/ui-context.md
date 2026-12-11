@@ -67,8 +67,8 @@ Shapes group: one tool button per shape (SF Symbols `line.diagonal`,
 `point.topleft.down.curvedto.point.bottomright.up` (curve), `rectangle`, `oval`, `triangle`, `arrowshape.right` / `.left` / `.up` / `.down` (one arrow button with a chevron menu: Right, Left, Up, Down arrow; the icon shows the last chosen one), `star` so far), then two small menu buttons labelled "Outline" and
 "Fill" (as in Paint; the menu marks the chosen option): Outline (No outline,
 Solid color) and Fill (No fill, Solid color). The minimum window width is
-1240 pt so the whole ribbon (measured 1224 pt with the Image group's small
-buttons, 2026-12-10) stays in one row: the Outline/Fill menu buttons take their natural width (~92 pt),
+1320 pt so the whole ribbon (measured 1306 pt with the Edit colors button,
+2026-12-11) stays in one row: the Outline/Fill menu buttons take their natural width (~92 pt),
 tool buttons are 2 pt apart,
 groups 6 pt apart. Measure the ribbon (`NSHostingView.fittingSize`) when
 adding ribbon controls and raise the minimum if needed.

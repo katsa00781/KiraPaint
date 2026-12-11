@@ -96,6 +96,7 @@ struct Ribbon: View {
                     ColorWell(title: "Color 1", color: document.colors.color1, isPrimary: true)
                     ColorWell(title: "Color 2", color: document.colors.color2, isPrimary: false)
                     PaletteView()
+                    EditColorsButton()
                 }
             }
             Spacer(minLength: 0)
