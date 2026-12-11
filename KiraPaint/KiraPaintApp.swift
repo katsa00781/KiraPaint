@@ -10,6 +10,8 @@ import SwiftUI
 @main
 struct KiraPaintApp: App {
     @State private var document = DocumentState()
+    /// Asks before quitting with unsaved changes.
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     var body: some Scene {
         WindowGroup {

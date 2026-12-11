@@ -23,6 +23,8 @@ struct CanvasRepresentable: NSViewRepresentable {
         nsView.documentChanged()
         nsView.syncBoundsToPicture()
         nsView.showsGridlines = document.showsGridlines
+        // The dot in the window's close button marks unsaved changes.
+        nsView.window?.isDocumentEdited = document.isDirty
         nsView.needsDisplay = true
     }
 }

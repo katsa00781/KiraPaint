@@ -17,7 +17,7 @@
 
 ## System Boundaries
 
-- `App/` — app entry point, window setup, menu commands and Ctrl/Cmd keyboard shortcuts
+- `App/` — app entry point, window setup, menu commands (`AppCommands.swift`: File/Edit/View in the Mac menu bar via `FocusedValues.canvas`) and Ctrl/Cmd keyboard shortcuts; the in-window File/Edit/View row is `UI/MenuRow`
 - `State/` — `DocumentState` (@Observable): active tool, color 1/2, brush size, 2D/3D mode, dirty flag; small value types (`ToolKind`, `ColorPair`)
 - `UI/` — SwiftUI views only: `MainWindow`, `Ribbon/`, `StatusBar`, `ModeSwitch`, `Dialogs/`, 3D properties panel; no pixel logic
 - `Canvas2D/` — `CanvasView` (NSView) event handling and drawing of the bitmap + tool preview

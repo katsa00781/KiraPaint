@@ -115,6 +115,7 @@ final class CanvasView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        installCloseGuard()
         if let zoomMonitor {
             NSEvent.removeMonitor(zoomMonitor)
             self.zoomMonitor = nil
@@ -760,6 +761,26 @@ final class CanvasView: NSView {
         }
     }
 
+    // MARK: - Closing
+
+    /// Asks Save / Don't Save / Cancel before the window closes or the app
+    /// quits with unsaved changes.
+    private var closeGuard: WindowCloseGuard?
+
+    private func installCloseGuard() {
+        guard let window, closeGuard?.window !== window else { return }
+        let closeGuard = WindowCloseGuard(window: window)
+        closeGuard.hasUnsavedChanges = { [weak self] in
+            guard let self else { return false }
+            return self.document.isDirty || self.pendingTool != nil
+        }
+        closeGuard.confirm = { [weak self] proceed, cancelled in
+            guard let self else { return proceed() }
+            self.confirmUnsavedChanges(then: proceed, cancelled: cancelled)
+        }
+        self.closeGuard = closeGuard
+    }
+
     // MARK: - New and Open
 
     /// The picture's name for messages and the window title.
@@ -768,17 +789,19 @@ final class CanvasView: NSView {
     }
 
     /// Runs `action` once unsaved changes are saved or may be thrown away
-    /// (Paint's Save / Don't Save / Cancel question); not at all on Cancel
-    /// or when saving fails.
-    func confirmUnsavedChanges(then action: @escaping () -> Void) {
-        guard activeTool == nil else { return }
+    /// (Paint's Save / Don't Save / Cancel question); runs `cancelled`
+    /// instead on Cancel, when saving fails or while a stroke is drawn.
+    func confirmUnsavedChanges(then action: @escaping () -> Void, cancelled: @escaping () -> Void = {}) {
+        guard activeTool == nil else { return cancelled() }
         finishPendingTool()
         guard document.isDirty else { return action() }
         SavePanel.askToSaveChanges(in: window, pictureName: pictureName) { [weak self] choice in
             switch choice {
-            case .save: self?.save(askingForName: false) { saved in if saved { action() } }
+            case .save:
+                guard let self else { return cancelled() }
+                self.save(askingForName: false) { saved in saved ? action() : cancelled() }
             case .dontSave: action()
-            case .cancel: break
+            case .cancel: cancelled()
             }
         }
     }
