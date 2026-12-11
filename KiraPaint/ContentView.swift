@@ -32,6 +32,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .navigationTitle(document.windowTitle)
         // Wide enough for the whole ribbon in one row, as in Paint.
         .frame(minWidth: 1240, minHeight: 300)
         // The app is light only (ui-context.md), also when the Mac uses dark mode.

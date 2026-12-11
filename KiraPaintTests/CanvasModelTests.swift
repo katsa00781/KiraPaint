@@ -60,4 +60,17 @@ struct CanvasModelTests {
         #expect(model.undo())    // the resize
         #expect(model.width == 100)
     }
+
+    @Test func loadReplacesThePictureAndForgetsTheHistory() throws {
+        let model = try #require(CanvasModel(width: 20, height: 20))
+        model.bitmap.beginChange()
+        model.bitmap.setPixel(x: 1, y: 1, color: .black)
+        model.commit(try #require(model.bitmap.endChange()))
+        model.selectionRect = PixelRect(x: 0, y: 0, width: 2, height: 2)
+        let block = try #require(Bitmap(width: 7, height: 5)?.copyBlock(PixelRect(x: 0, y: 0, width: 7, height: 5)))
+        #expect(model.load(block))
+        #expect(model.width == 7 && model.height == 5)
+        #expect(model.selectionRect == nil)
+        #expect(!model.undo())
+    }
 }

@@ -3,6 +3,7 @@
 //  KiraPaintTests
 //
 
+import Foundation
 import Testing
 @testable import KiraPaint
 
@@ -33,5 +34,15 @@ struct DocumentStateTests {
         #expect(TextStyle.pointSizes.contains(TextStyle.standard.pointSize))
         #expect(TextStyle.pointSizes == TextStyle.pointSizes.sorted())
         #expect(TextStyle(fontFamily: "Arial", pointSize: 12).pixelSize == 16)
+    }
+
+    @Test func windowTitleShowsTheFileAndUnsavedChanges() {
+        let state = DocumentState()
+        #expect(state.windowTitle == "Untitled - KiraPaint")
+        state.isDirty = true
+        #expect(state.windowTitle == "*Untitled - KiraPaint")
+        state.fileURL = URL(fileURLWithPath: "/tmp/cat.png")
+        state.isDirty = false
+        #expect(state.windowTitle == "cat.png - KiraPaint")
     }
 }

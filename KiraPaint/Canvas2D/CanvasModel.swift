@@ -43,6 +43,18 @@ final class CanvasModel {
         self.height = height
     }
 
+    /// Shows `block` as a new picture (New, Open): the old picture and its
+    /// undo history are gone. Returns `false` and changes nothing if the
+    /// block's size is invalid.
+    @discardableResult
+    func load(_ block: PixelBlock) -> Bool {
+        guard bitmap.replaceAll(with: block) else { return false }
+        undoStack.removeAll()
+        selectionRect = nil
+        syncSize()
+        return true
+    }
+
     /// Asks the canvas view to run `command` (e.g. a ribbon button).
     func perform(_ command: CanvasCommand) {
         commandHandler?(command)

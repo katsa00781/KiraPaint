@@ -662,7 +662,7 @@ final class CanvasView: NSView {
 
     /// Windows Paint shortcuts: Ctrl+PageUp/PageDown zoom, Ctrl+Z undo, Ctrl+Y redo, Ctrl+A select all,
     /// Ctrl+C/X/V copy, cut and paste, Ctrl+Shift+X crop, Ctrl+W resize and
-    /// skew, Ctrl+S save, Ctrl+Shift+S save as.
+    /// skew, Ctrl+N new, Ctrl+O open, Ctrl+S save, Ctrl+Shift+S save as.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.control),
@@ -712,36 +712,115 @@ final class CanvasView: NSView {
         case "s":
             save(askingForName: hasShift)
             return true
+        case "n" where !hasShift:
+            newPicture()
+            return true
+        case "o" where !hasShift:
+            openPicture()
+            return true
         default: return super.performKeyEquivalent(with: event)
         }
     }
 
     // MARK: - Saving
 
-    /// Save writes to the current file when there is one, otherwise (and for
-    /// Save As) it asks for a name first.
-    private func save(askingForName: Bool) {
-        guard activeTool == nil else { return }
-        finishPendingTool()   // an unfinished curve is part of the saved picture
+    /// Save writes to the current file in its own format when there is one,
+    /// otherwise (and for Save As) it asks for a name and format first.
+    /// `completion` gets `true` only if the picture was written.
+    private func save(askingForName: Bool, completion: @escaping (Bool) -> Void = { _ in }) {
+        guard activeTool == nil else { return completion(false) }
+        finishPendingTool()   // an unfinished curve or text is part of the saved picture
+        let format = document.fileURL.flatMap { ImageFormat(url: $0) } ?? .png
         if !askingForName, let url = document.fileURL {
-            write(to: url)
+            completion(write(to: url, format: format))
             return
         }
         let suggestedName = document.fileURL?.lastPathComponent ?? "Untitled.png"
-        SavePanel.askForPNGLocation(in: window, suggestedName: suggestedName) { [weak self] url in
-            self?.write(to: url)
+        SavePanel.askForSaveLocation(in: window, suggestedName: suggestedName, format: format) { [weak self] url, format in
+            completion(self?.write(to: url, format: format) ?? false)
         }
     }
 
     /// On failure the alert is shown and the picture stays marked as unsaved.
-    private func write(to url: URL) {
+    private func write(to url: URL, format: ImageFormat) -> Bool {
         do {
-            try ImageFile.writePNG(bitmap, to: url)
+            try ImageFile.write(bitmap, to: url, format: format)
             document.fileURL = url
             document.isDirty = false
+            return true
         } catch {
             SavePanel.show(error, in: window)
+            return false
         }
+    }
+
+    // MARK: - New and Open
+
+    /// The picture's name for messages and the window title.
+    private var pictureName: String {
+        document.fileURL?.lastPathComponent ?? "Untitled"
+    }
+
+    /// Runs `action` once unsaved changes are saved or may be thrown away
+    /// (Paint's Save / Don't Save / Cancel question); not at all on Cancel
+    /// or when saving fails.
+    func confirmUnsavedChanges(then action: @escaping () -> Void) {
+        guard activeTool == nil else { return }
+        finishPendingTool()
+        guard document.isDirty else { return action() }
+        SavePanel.askToSaveChanges(in: window, pictureName: pictureName) { [weak self] choice in
+            switch choice {
+            case .save: self?.save(askingForName: false) { saved in if saved { action() } }
+            case .dontSave: action()
+            case .cancel: break
+            }
+        }
+    }
+
+    /// Ctrl+N: an empty white picture of the default size.
+    private func newPicture() {
+        confirmUnsavedChanges { [weak self] in
+            guard let self,
+                  let blank = Bitmap(width: CanvasModel.defaultWidth, height: CanvasModel.defaultHeight)?
+                      .copyBlock(PixelRect(x: 0, y: 0, width: CanvasModel.defaultWidth, height: CanvasModel.defaultHeight))
+            else { return }
+            self.show(blank, from: nil)
+        }
+    }
+
+    /// Ctrl+O: asks for a PNG, JPEG or BMP picture and shows it. A picture
+    /// that had to be shrunk gets no file, so Save cannot overwrite the
+    /// larger original.
+    private func openPicture() {
+        confirmUnsavedChanges { [weak self] in
+            guard let self else { return }
+            SavePanel.askForPictureToOpen(in: self.window) { [weak self] url in
+                guard let self else { return }
+                do {
+                    let loaded = try ImageFile.read(from: url)
+                    self.show(loaded.block, from: loaded.wasShrunk ? nil : url)
+                    if loaded.wasShrunk {
+                        SavePanel.inform(
+                            "The picture was larger than 4000 × 4000 pixels, so it was made smaller to fit.",
+                            in: self.window
+                        )
+                    }
+                } catch {
+                    SavePanel.show(error, in: self.window)
+                }
+            }
+        }
+    }
+
+    /// Replaces the picture after New or Open: no undo history, 100 % zoom,
+    /// nothing unsaved.
+    private func show(_ block: PixelBlock, from url: URL?) {
+        cancelPendingTool()
+        model.load(block)
+        document.fileURL = url
+        document.isDirty = false
+        document.zoom = 1
+        syncBoundsToPicture()
     }
 
     /// Runs an undo/redo unless a stroke or an unfinished curve is in

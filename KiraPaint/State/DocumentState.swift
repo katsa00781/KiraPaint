@@ -35,4 +35,10 @@ final class DocumentState {
     var isDirty = false
     /// The file the picture was last saved to; `nil` until the first save.
     var fileURL: URL?
+
+    /// The window title as in Paint: the file name ("Untitled" before the
+    /// first save), with a leading * while there are unsaved changes.
+    var windowTitle: String {
+        "\(isDirty ? "*" : "")\(fileURL?.lastPathComponent ?? "Untitled") - KiraPaint"
+    }
 }
