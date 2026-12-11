@@ -241,6 +241,32 @@ needs no account, and is distributed only to the family's own Macs.
 - Save (Ctrl+S) writes to the current file, or asks for a name the first
   time; Save As (Ctrl+Shift+S) always asks. A failed save shows an alert and
   leaves the picture marked as unsaved. (Phase 0 saves PNG only.)
+- File and menu behaviour (owner decisions 2026-12-10; details
+  provisional until compared with the school PC):
+  1. A thin menu row above the ribbon with File, Edit and View, as in
+     Windows 11 Paint; the same items are also in the Mac menu bar.
+     File: New (Ctrl+N), Open (Ctrl+O), Save (Ctrl+S), Save as
+     (Ctrl+Shift+S). Edit: Undo (Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X),
+     Copy (Ctrl+C), Paste (Ctrl+V), Select all (Ctrl+A), Delete. View: Zoom
+     in, Zoom out, Actual size, Rulers, Gridlines, Status bar. The menu rows
+     show the Ctrl shortcuts as text, since the Mac menu bar's own shortcuts
+     use Cmd.
+  2. New starts an empty white 800 × 600 picture; Open reads a PNG, JPEG
+     or BMP file chosen in an open panel. Both clear the undo history and
+     reset the zoom to 100 %. If the picture has unsaved changes, a dialog
+     asks first: Save, Don't Save, Cancel (Save works like Ctrl+S; if that
+     is cancelled or fails, nothing else happens).
+  3. Opened pictures larger than 4000 × 4000 are shrunk, keeping their
+     proportions, to fit 4000 × 4000, and a short message says so.
+     Transparent parts become white. Files that are not readable images
+     show an error message and change nothing.
+  4. Save writes to the opened or last saved file in its own format
+     (PNG, JPEG or BMP); Save as lets Kira choose the name and the format
+     (PNG is the default). JPEG is saved at high quality.
+  5. The window title shows the file name ("Untitled" before the first
+     save) and marks unsaved changes.
+  6. Closing the window or quitting the app with unsaved changes asks the
+     same Save / Don't Save / Cancel question.
 
 ### 3D Mode
 
