@@ -14,6 +14,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            MenuRow(canvas: canvas)
             Ribbon(canvas: canvas)
             if document.tool == .text {
                 TextBar()
@@ -33,6 +34,7 @@ struct ContentView: View {
             }
         }
         .navigationTitle(document.windowTitle)
+        .focusedSceneValue(\.canvas, canvas)
         // Wide enough for the whole ribbon in one row, as in Paint.
         .frame(minWidth: 1240, minHeight: 300)
         // The app is light only (ui-context.md), also when the Mac uses dark mode.

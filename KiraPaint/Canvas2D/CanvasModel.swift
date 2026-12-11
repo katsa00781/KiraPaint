@@ -107,8 +107,23 @@ final class CanvasModel {
     }
 }
 
-/// Ribbon commands that work on the selection or the whole picture.
+/// Ribbon and menu commands that the canvas view carries out.
 enum CanvasCommand: Equatable {
+    // File menu
+    case newPicture
+    case open
+    case save
+    case saveAs
+    // Edit menu
+    case undo
+    case redo
+    case cut
+    case copy
+    case paste
+    case selectAll
+    /// Fills the selection with color 2 (the Delete key).
+    case delete
+    // Image group
     /// Paint's Crop: the canvas becomes the selection.
     case crop
     /// Rotate, flip, resize or skew the selection, or else the whole picture.

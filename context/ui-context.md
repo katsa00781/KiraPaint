@@ -100,7 +100,7 @@ views in `UI/Ribbon/` (`RibbonGroup`, `ToolButton`, `ColorWell`,
 
 ## Layout Patterns
 
-- Main window: top menu bar row with File / Edit / View and a 2D/3D segmented switch on the right
+- Main window: a thin 28 pt menu row (`--bg-surface`, 12 pt text) with File / Edit / View menus whose items show Paint's Ctrl shortcuts as text (the same items are in the Mac menu bar with Cmd shortcuts); a 2D/3D segmented switch on its right comes in Phase 2. The window title is "*name - KiraPaint" (* = unsaved changes)
 - Ribbon below it with groups in Windows order: Image, Tools, Brushes, Shapes, Size, Colors; each group has its label under the buttons
 - Center: scrollable/zoomable workspace (`--bg-base`) with the white canvas top-left and resize handles on its right edge, bottom edge and bottom-right corner; with View ▸ Rulers a 20 pt pixel ruler (`--bg-surface`, muted ticks, numbers at least 50 pt apart, accent mark at the mouse position) along its top and left edge; with View ▸ Gridlines thin lines between the pixels from 400 % zoom
 - Right side: Layers panel (later phase) in 2D, properties panel (color, material, size) in 3D

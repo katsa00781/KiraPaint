@@ -453,6 +453,17 @@ final class CanvasView: NSView {
 
     private func perform(_ command: CanvasCommand) {
         switch command {
+        case .newPicture: newPicture()
+        case .open: openPicture()
+        case .save: save(askingForName: false)
+        case .saveAs: save(askingForName: true)
+        case .undo: undoAction()
+        case .redo: redoAction()
+        case .cut: cutSelection()
+        case .copy: copySelection()
+        case .paste: paste()
+        case .selectAll: selectAll()
+        case .delete: deleteSelection()
         case .crop: crop()
         case .transform(let transform): apply(transform)
         case .openResizeDialog: showResizeDialog()
@@ -680,14 +691,8 @@ final class CanvasView: NSView {
         }
 
         switch key {
-        case "z" where !hasShift && (pendingTool as? SelectionTool)?.hasMoved == false && activeTool == nil:
-            // An unmoved selection is just removed; the undo works as usual.
-            cancelPendingTool()
-            return applyHistory { model.undo() }
-        case "z" where !hasShift && pendingTool != nil && activeTool == nil:
-            // Ctrl+Z throws an unfinished curve, text box or moved selection
-            // away and undoes nothing else.
-            cancelPendingTool()
+        case "z" where !hasShift:
+            undoAction()
             return true
         case "a" where !hasShift:
             selectAll()
@@ -707,8 +712,9 @@ final class CanvasView: NSView {
         case "v" where !hasShift:
             paste()
             return true
-        case "z" where !hasShift: return applyHistory { model.undo() }
-        case "y" where !hasShift: return applyHistory { model.redo() }
+        case "y" where !hasShift:
+            redoAction()
+            return true
         case "s":
             save(askingForName: hasShift)
             return true
@@ -822,6 +828,35 @@ final class CanvasView: NSView {
         document.zoom = 1
         syncBoundsToPicture()
     }
+
+    /// Ctrl+Z / Edit ▸ Undo. An unfinished curve, text box or moved
+    /// selection is thrown away and nothing else is undone; an unmoved
+    /// selection is removed and the undo works as usual.
+    private func undoAction() {
+        guard activeTool == nil else { return }
+        if let selection = pendingTool as? SelectionTool, !selection.hasMoved {
+            cancelPendingTool()
+        } else if pendingTool != nil {
+            cancelPendingTool()
+            return
+        }
+        _ = applyHistory { model.undo() }
+    }
+
+    /// Ctrl+Y / Edit ▸ Redo.
+    private func redoAction() {
+        _ = applyHistory { model.redo() }
+    }
+
+    // MARK: - Mac Edit menu
+    // The standard Cut, Copy, Paste, Select All and Delete items of the Mac
+    // menu bar (Cmd shortcuts) reach the canvas through the responder chain.
+
+    @objc func cut(_ sender: Any?) { cutSelection() }
+    @objc func copy(_ sender: Any?) { copySelection() }
+    @objc func paste(_ sender: Any?) { paste() }
+    override func selectAll(_ sender: Any?) { selectAll() }
+    @objc func delete(_ sender: Any?) { deleteSelection() }
 
     /// Runs an undo/redo unless a stroke or an unfinished curve is in
     /// progress. The shortcut counts as handled even when there is nothing
